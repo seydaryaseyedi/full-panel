@@ -1,0 +1,3117 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل اختصاصی کوچینگ</title>
+
+  <!-- فونت فارسی Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            vazir: ['Vazirmatn', 'sans-serif'],
+          },
+          colors: {
+            brandBg: '#0b1120',
+            brandCard: '#0f172a',
+            brandSurface: '#1e293b',
+            brandEmerald: '#10b981',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 88%, rgba(56, 189, 248, 0.08), transparent 38%);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* اسلایدرهای کاملاً چپ‌به‌راست (LTR) برای جلوگیری از معکوس شدن در RTL */
+    input[type="range"] {
+      direction: ltr;
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #334155;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid #0b1120;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 3px solid #0b1120;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+    }
+
+    /* کارت‌های انتخابی فرم ثبت‌نام */
+    .ob-select-card input:checked + .ob-card-body {
+      border-color: #10b981;
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.9));
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+    .ob-select-card input:checked + .ob-card-body .ob-dot {
+      border-color: #10b981;
+      background-color: #10b981;
+    }
+    .ob-equip-chip input:checked + .ob-chip-body {
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.15);
+      color: #ecfdf5;
+    }
+
+    /* کارت‌های انتخابی فرم گزارش هفتگی */
+    .ci-option-card input:checked + div {
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.12);
+      color: #ecfdf5;
+    }
+    .ci-option-card input:checked + div .ci-indicator-dot {
+      border-color: #10b981;
+      background-color: #10b981;
+    }
+
+    .step-panel, .tab-panel {
+      animation: fadeSlide 0.2s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-pop {
+      animation: modalPop 0.18s ease-out forwards;
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500 selection:text-slate-950">
+
+  <!-- اعلان سفارشی (Toast) بدون alert() -->
+  <div id="globalToast" role="status" aria-live="polite"
+    class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md px-5 py-3.5 rounded-2xl shadow-2xl border text-sm font-bold flex items-center gap-3 backdrop-blur-md">
+    <span id="globalToastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-300 shrink-0"></span>
+    <span id="globalToastText">انجام شد.</span>
+  </div>
+
+  <!-- =====================================================================
+       ۱. دروازه ورود خصوصی با کد دسترسی (#accessGate)
+       ===================================================================== -->
+  <div id="accessGate" class="fixed inset-0 z-50 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="modal-pop w-full max-w-md bg-[#0f172a] border border-emerald-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="space-y-2 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold">
+          دسترسی خصوصی
+        </div>
+        <h2 class="text-2xl font-black text-white">ورود به پنل</h2>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          کد اختصاصی خود را وارد کنید. پس از اولین ورود، دسترسی روی همین دستگاه ذخیره می‌ماند.
+        </p>
+      </div>
+
+      <form id="accessGateForm" class="space-y-4">
+        <div>
+          <label for="accessCodeInput" class="block text-xs font-bold text-slate-300 mb-2">کد</label>
+          <input type="text" id="accessCodeInput" dir="ltr" autocomplete="off" required placeholder="کد"
+            class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-2xl px-4 py-3.5 text-center text-base font-black tracking-widest text-white uppercase focus:outline-none transition" />
+        </div>
+        <p id="accessErrorMsg" class="hidden text-xs font-bold text-rose-400 text-center">
+          کد واردشده معتبر نیست.
+        </p>
+        <button type="submit"
+          class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+          ورود
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ۲. فرم ثبت‌نام و ارزیابی اولیه یک‌باره (#onboardingView)
+       ===================================================================== -->
+  <div id="onboardingView" class="hidden min-h-screen py-6 px-3 sm:px-6">
+    <main class="max-w-3xl mx-auto">
+
+      <header class="text-center mb-6">
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mb-3">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>ثبت‌نام یک‌باره</span>
+          </div>
+          <button type="button" id="obLockBtn"
+            class="px-3.5 py-1 rounded-full bg-[#0f172a] hover:bg-slate-800 border border-slate-700 text-emerald-300 text-xs font-bold transition cursor-pointer">
+            قفل / خروج
+          </button>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          فرم ثبت‌نام و ارزیابی اولیه
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-xl mx-auto">
+          پاسخ‌های دقیق شما مبنای طراحی برنامه تمرینی و تغذیه اختصاصی است. پس از تأیید، مستقیماً وارد پنل می‌شوید.
+        </p>
+      </header>
+
+      <!-- نوار پیشرفت ۴ مرحله -->
+      <section class="bg-[#0f172a]/90 backdrop-blur-md border border-[#1e293b] rounded-2xl p-4 sm:p-5 mb-5 shadow-xl">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-2.5">
+          <span id="obStepCounterText" class="font-bold text-emerald-400">مرحله ۱ از ۴</span>
+          <span class="text-slate-400">در حال تکمیل • <span id="obProgressPercentText" dir="ltr">25%</span></span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-4" dir="ltr">
+          <div id="obProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 25%"></div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-ob-goto="1" class="ob-step-pill flex flex-col items-center gap-1 p-2 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-300 transition cursor-pointer">
+            <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold flex items-center justify-center">۱</span>
+            <span class="text-[11px] sm:text-xs font-semibold truncate w-full text-center">مشخصات</span>
+          </button>
+          <button type="button" data-ob-goto="2" class="ob-step-pill flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition cursor-pointer">
+            <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-300 text-xs font-bold flex items-center justify-center">۲</span>
+            <span class="text-[11px] sm:text-xs font-semibold truncate w-full text-center">تمرین</span>
+          </button>
+          <button type="button" data-ob-goto="3" class="ob-step-pill flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition cursor-pointer">
+            <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-300 text-xs font-bold flex items-center justify-center">۳</span>
+            <span class="text-[11px] sm:text-xs font-semibold truncate w-full text-center">تجهیزات</span>
+          </button>
+          <button type="button" data-ob-goto="4" class="ob-step-pill flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition cursor-pointer">
+            <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-300 text-xs font-bold flex items-center justify-center">۴</span>
+            <span class="text-[11px] sm:text-xs font-semibold truncate w-full text-center">سبک زندگی</span>
+          </button>
+        </div>
+      </section>
+
+      <form id="obForm" novalidate>
+
+        <!-- مرحله ۱: مشخصات فردی و بدنی -->
+        <section id="ob-step-1" class="step-panel bg-[#0f172a] border border-[#1e293b] rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <span class="text-xs font-bold text-emerald-400">مرحله ۱ از ۴</span>
+              <h2 class="text-xl font-extrabold text-white mt-0.5">مشخصات فردی و بدنی</h2>
+            </div>
+            <span class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-extrabold">۱</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="obFullName" class="block text-sm font-semibold text-slate-200 mb-1.5">
+                نام و نام خانوادگی <span class="text-rose-400">*</span>
+              </label>
+              <input type="text" id="obFullName" required placeholder="مثال: آریا محمدی"
+                class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label for="obAge" class="block text-sm font-semibold text-slate-200 mb-1.5">
+                سن (سال) <span class="text-rose-400">*</span>
+              </label>
+              <input type="number" id="obAge" min="12" max="95" required placeholder="مثال: 26" dir="ltr"
+                class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label for="obHeightCm" class="block text-sm font-semibold text-slate-200 mb-1.5">
+                قد (سانتی‌متر) <span class="text-rose-400">*</span>
+              </label>
+              <input type="number" id="obHeightCm" min="120" max="230" required placeholder="مثال: 180" dir="ltr"
+                class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label for="obWeightKg" class="block text-sm font-semibold text-slate-200 mb-1.5">
+                وزن فعلی (کیلوگرم) <span class="text-rose-400">*</span>
+              </label>
+              <input type="number" step="0.1" id="obWeightKg" min="35" max="250" required placeholder="مثال: 82.5" dir="ltr"
+                class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div>
+              <label for="obTargetWeightKg" class="block text-sm font-semibold text-slate-200 mb-1.5">
+                وزن هدف (اختیاری)
+              </label>
+              <input type="number" step="0.1" id="obTargetWeightKg" min="35" max="250" placeholder="مثال: 88" dir="ltr"
+                class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs text-slate-400">شاخص توده بدنی (BMI)</div>
+              <div id="obBmiStatus" class="text-sm font-bold text-slate-300 mt-0.5">قد و وزن را وارد کنید تا محاسبه شود</div>
+            </div>
+            <div id="obBmiBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-extrabold text-sm" dir="ltr">
+              BMI: —
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-2.5">هدف اصلی شما از برنامه</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obPrimaryGoal" value="افزایش حجم عضلانی / بالک" class="sr-only" checked />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-4 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">افزایش حجم عضلانی / بالک</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">مازاد کالری کنترل‌شده برای رشد عضله و افزایش وزن</p>
+                </div>
+              </label>
+
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obPrimaryGoal" value="کاهش چربی / کات" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-4 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">کاهش چربی / کات</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">کاهش درصد چربی با حفظ حداکثری بافت عضلانی</p>
+                </div>
+              </label>
+
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obPrimaryGoal" value="ریکامپوزیشن (عضله‌سازی هم‌زمان با چربی‌سوزی)" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-4 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">ریکامپوزیشن (عضله‌سازی هم‌زمان با چربی‌سوزی)</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">بهبود هم‌زمان ترکیب بدنی و فرم ظاهری</p>
+                </div>
+              </label>
+
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obPrimaryGoal" value="افزایش قدرت و عملکرد" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-4 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">افزایش قدرت و عملکرد</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">تمرکز بر رکوردزنی، توان انفجاری و کارایی ورزشی</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="obBodyNote" class="block text-sm font-semibold text-slate-200 mb-1.5">یادداشت تکمیلی درباره وضعیت بدنی (اختیاری)</label>
+            <input type="text" id="obBodyNote" placeholder="مثال: سابقه کات در سال قبل، حساسیت به افزایش وزن سریع..."
+              class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+        </section>
+
+        <!-- مرحله ۲: سابقه تمرینی و زمان‌بندی -->
+        <section id="ob-step-2" class="hidden step-panel bg-[#0f172a] border border-[#1e293b] rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <span class="text-xs font-bold text-emerald-400">مرحله ۲ از ۴</span>
+              <h2 class="text-xl font-extrabold text-white mt-0.5">سابقه تمرینی و زمان‌بندی</h2>
+            </div>
+            <span class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-extrabold">۲</span>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-2.5">سطح تجربه و سابقه تمرینی</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obExperience" value="مبتدی — کمتر از ۶ ماه" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-4 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">مبتدی</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">کمتر از ۶ ماه سابقه منظم</p>
+                </div>
+              </label>
+
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obExperience" value="متوسط — ۶ ماه تا ۲ سال" class="sr-only" checked />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-4 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">متوسط</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">۶ ماه تا ۲ سال تمرین مداوم</p>
+                </div>
+              </label>
+
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obExperience" value="پیشرفته — بیش از ۲ سال" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-4 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">پیشرفته</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">بیش از ۲ سال سابقه جدی</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-2.5">چند روز در هفته می‌توانید تمرین کنید؟</label>
+            <div id="obDaysContainer" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+              <button type="button" data-ob-days="۲ روز در هفته" class="ob-day-pill py-3 px-2 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer">۲ روز</button>
+              <button type="button" data-ob-days="۳ روز در هفته" class="ob-day-pill py-3 px-2 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer">۳ روز</button>
+              <button type="button" data-ob-days="۴ روز در هفته" class="ob-day-pill py-3 px-2 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-300 text-sm font-bold transition cursor-pointer">۴ روز</button>
+              <button type="button" data-ob-days="۵ روز در هفته" class="ob-day-pill py-3 px-2 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer">۵ روز</button>
+              <button type="button" data-ob-days="۶ روز در هفته" class="ob-day-pill py-3 px-2 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer">۶ روز</button>
+              <button type="button" data-ob-days="۷ روز در هفته" class="ob-day-pill py-3 px-2 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer">۷ روز</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <label for="obSessionDuration" class="text-sm font-semibold text-slate-200">مدت زمان هر جلسه تمرینی</label>
+              <span id="obSessionDurationBadge" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-extrabold text-sm">۶۰ دقیقه</span>
+            </div>
+            <input type="range" id="obSessionDuration" dir="ltr" min="30" max="120" step="15" value="60" />
+            <div class="flex justify-between text-xs text-slate-500 mt-1.5" dir="ltr">
+              <span>30m</span>
+              <span>75m</span>
+              <span>120m</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-2.5">سبک تمرینی و تمرکز ترجیحی</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obTrainingStyle" value="هیپرتروفی و فرم‌دهی" class="sr-only" checked />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 text-center transition hover:border-slate-600">
+                  <div class="font-bold text-white text-sm">هیپرتروفی و فرم‌دهی</div>
+                </div>
+              </label>
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obTrainingStyle" value="قدرتی و رکوردزنی" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 text-center transition hover:border-slate-600">
+                  <div class="font-bold text-white text-sm">قدرتی و رکوردزنی</div>
+                </div>
+              </label>
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obTrainingStyle" value="ترکیبی" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 text-center transition hover:border-slate-600">
+                  <div class="font-bold text-white text-sm">ترکیبی</div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- مرحله ۳: تجهیزات و محدودیت‌ها -->
+        <section id="ob-step-3" class="hidden step-panel bg-[#0f172a] border border-[#1e293b] rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <span class="text-xs font-bold text-emerald-400">مرحله ۳ از ۴</span>
+              <h2 class="text-xl font-extrabold text-white mt-0.5">تجهیزات و محدودیت‌ها</h2>
+            </div>
+            <span class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-extrabold">۳</span>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-2.5">محیط تمرینی شما</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obEnvironment" value="باشگاه کامل و مجهز" class="sr-only" checked />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 flex items-center justify-between transition hover:border-slate-600">
+                  <span class="font-bold text-white text-sm">باشگاه کامل و مجهز</span>
+                  <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                </div>
+              </label>
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obEnvironment" value="باشگاه معمولی / محدود" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 flex items-center justify-between transition hover:border-slate-600">
+                  <span class="font-bold text-white text-sm">باشگاه معمولی / محدود</span>
+                  <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                </div>
+              </label>
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obEnvironment" value="تمرین در منزل با دمبل و بند" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 flex items-center justify-between transition hover:border-slate-600">
+                  <span class="font-bold text-white text-sm">تمرین در منزل با دمبل و بند</span>
+                  <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                </div>
+              </label>
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obEnvironment" value="تمرین در منزل بدون وسیله" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 flex items-center justify-between transition hover:border-slate-600">
+                  <span class="font-bold text-white text-sm">تمرین در منزل بدون وسیله</span>
+                  <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-2.5">تجهیزات در دسترس (چندانتخابی)</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <label class="ob-equip-chip cursor-pointer">
+                <input type="checkbox" name="obEquipment" value="هالتر و نیمکت" class="sr-only" checked />
+                <div class="ob-chip-body border border-slate-800 bg-slate-950/60 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-300 transition">هالتر و نیمکت</div>
+              </label>
+              <label class="ob-equip-chip cursor-pointer">
+                <input type="checkbox" name="obEquipment" value="دستگاه‌های سیم‌کش" class="sr-only" checked />
+                <div class="ob-chip-body border border-slate-800 bg-slate-950/60 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-300 transition">دستگاه‌های سیم‌کش</div>
+              </label>
+              <label class="ob-equip-chip cursor-pointer">
+                <input type="checkbox" name="obEquipment" value="دمبل" class="sr-only" checked />
+                <div class="ob-chip-body border border-slate-800 bg-slate-950/60 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-300 transition">دمبل</div>
+              </label>
+              <label class="ob-equip-chip cursor-pointer">
+                <input type="checkbox" name="obEquipment" value="بارفیکس" class="sr-only" />
+                <div class="ob-chip-body border border-slate-800 bg-slate-950/60 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-300 transition">بارفیکس</div>
+              </label>
+              <label class="ob-equip-chip cursor-pointer">
+                <input type="checkbox" name="obEquipment" value="دستگاه‌های پرس" class="sr-only" />
+                <div class="ob-chip-body border border-slate-800 bg-slate-950/60 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-300 transition">دستگاه‌های پرس</div>
+              </label>
+              <label class="ob-equip-chip cursor-pointer">
+                <input type="checkbox" name="obEquipment" value="کمربند/لوازم کمکی" class="sr-only" />
+                <div class="ob-chip-body border border-slate-800 bg-slate-950/60 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-300 transition">کمربند/لوازم کمکی</div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="obInjuriesText" class="block text-sm font-semibold text-slate-200 mb-2">آسیب‌دیدگی، درد مفصل یا محدودیت پزشکی</label>
+            <div class="flex flex-wrap gap-2 mb-3">
+              <button type="button" data-ob-injury="زانو" class="ob-injury-tag px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-amber-400/60 transition cursor-pointer">زانو</button>
+              <button type="button" data-ob-injury="کمر" class="ob-injury-tag px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-amber-400/60 transition cursor-pointer">کمر</button>
+              <button type="button" data-ob-injury="شانه" class="ob-injury-tag px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-amber-400/60 transition cursor-pointer">شانه</button>
+              <button type="button" data-ob-injury="مچ دست" class="ob-injury-tag px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-amber-400/60 transition cursor-pointer">مچ دست</button>
+              <button type="button" data-ob-injury="بدون آسیب‌دیدگی" class="ob-injury-tag px-3 py-1.5 rounded-full text-xs font-semibold border border-emerald-500/60 bg-emerald-500/15 text-emerald-300 transition cursor-pointer">بدون آسیب‌دیدگی</button>
+            </div>
+            <textarea id="obInjuriesText" rows="2" placeholder="جزئیات آسیب‌دیدگی یا محدودیت را بنویسید..."
+              class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition resize-none">بدون آسیب‌دیدگی</textarea>
+          </div>
+
+          <div>
+            <label for="obDislikedExercises" class="block text-sm font-semibold text-slate-200 mb-1.5">حرکات نامحبوب یا غیرقابل‌دسترس در باشگاه</label>
+            <textarea id="obDislikedExercises" rows="2" placeholder="مثال: اسکوات هالتر از پشت، ددلیفت رومانیایی، دستگاه هاک..."
+              class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition resize-none"></textarea>
+          </div>
+        </section>
+
+        <!-- مرحله ۴: تغذیه، سبک زندگی و پیام نهایی -->
+        <section id="ob-step-4" class="hidden step-panel bg-[#0f172a] border border-[#1e293b] rounded-3xl p-5 sm:p-7 shadow-2xl space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+            <div>
+              <span class="text-xs font-bold text-emerald-400">مرحله ۴ از ۴</span>
+              <h2 class="text-xl font-extrabold text-white mt-0.5">تغذیه، سبک زندگی و پیام نهایی</h2>
+            </div>
+            <span class="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-extrabold">۴</span>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-2.5">تعداد وعده‌های غذایی در روز</label>
+            <div id="obMealsContainer" class="grid grid-cols-5 gap-2">
+              <button type="button" data-ob-meals="۲ وعده در روز" class="ob-meal-pill py-3 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer">۲ وعده</button>
+              <button type="button" data-ob-meals="۳ وعده در روز" class="ob-meal-pill py-3 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer">۳ وعده</button>
+              <button type="button" data-ob-meals="۴ وعده در روز" class="ob-meal-pill py-3 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-300 text-sm font-bold transition cursor-pointer">۴ وعده</button>
+              <button type="button" data-ob-meals="۵ وعده در روز" class="ob-meal-pill py-3 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer">۵ وعده</button>
+              <button type="button" data-ob-meals="۶ وعده در روز" class="ob-meal-pill py-3 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer">۶ وعده</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2">
+              <label for="obSleepHours" class="text-sm font-semibold text-slate-200">میانگین ساعت خواب شبانه</label>
+              <span id="obSleepHoursBadge" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-extrabold text-sm">۷.۵ ساعت</span>
+            </div>
+            <input type="range" id="obSleepHours" dir="ltr" min="4" max="10" step="0.5" value="7.5" />
+            <div class="flex justify-between text-xs text-slate-500 mt-1.5" dir="ltr">
+              <span>4h</span>
+              <span>7h</span>
+              <span>10h</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-200 mb-2.5">سطح فعالیت روزانه خارج از باشگاه</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obActivityLevel" value="کم‌تحرک / پشت‌میزنشین" class="sr-only" checked />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">کم‌تحرک</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">پشت‌میزنشین یا کار اداری</p>
+                </div>
+              </label>
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obActivityLevel" value="متوسط / رفت‌وآمد معمولی" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">متوسط</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">رفت‌وآمد معمولی روزانه</p>
+                </div>
+              </label>
+              <label class="ob-select-card cursor-pointer">
+                <input type="radio" name="obActivityLevel" value="پرتحرک / کار فیزیکی" class="sr-only" />
+                <div class="ob-card-body border border-slate-800 bg-slate-950/60 rounded-2xl p-3.5 transition hover:border-slate-600 h-full">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-white text-sm">پرتحرک</span>
+                    <span class="ob-dot w-4 h-4 rounded-full border-2 border-slate-600 transition"></span>
+                  </div>
+                  <p class="text-xs text-slate-400">کار فیزیکی یا ایستادن طولانی</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="obDietaryRestrictions" class="block text-sm font-semibold text-slate-200 mb-1.5">محدودیت غذایی یا حساسیت (اختیاری)</label>
+            <input type="text" id="obDietaryRestrictions" placeholder="مثال: عدم تحمل لاکتوز، حساسیت به بادام‌زمینی، گیاه‌خواری..."
+              class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+          </div>
+
+          <div>
+            <label for="obFinalMessage" class="block text-sm font-semibold text-slate-200 mb-1.5">پیام یا سؤال نهایی برای مربی</label>
+            <textarea id="obFinalMessage" rows="3" placeholder="هر توضیح تکمیلی، زمان‌های در دسترس برای چک‌آپ یا سؤال خود را بنویسید..."
+              class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition resize-none"></textarea>
+          </div>
+        </section>
+
+        <!-- دکمه‌های ناوبری مراحل ثبت‌نام -->
+        <div class="mt-5 flex items-center justify-between gap-3">
+          <button type="button" id="obPrevBtn" class="hidden px-5 py-3.5 rounded-2xl border border-slate-700 bg-[#0f172a] hover:bg-slate-800 text-slate-200 font-bold text-sm transition cursor-pointer">
+            مرحله قبل
+          </button>
+
+          <button type="button" id="obNextBtn" class="mr-auto px-7 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+            مرحله بعد
+          </button>
+
+          <button type="submit" id="obSubmitBtn" class="hidden mr-auto px-7 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition cursor-pointer">
+            ساخت پروفایل و ارسال برای مربی
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <!-- مودال پیش‌نمایش و تأیید نهایی ورود به پنل -->
+    <div id="obPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+      <div class="modal-pop bg-[#0f172a] border border-slate-700 rounded-3xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <h3 class="text-base sm:text-lg font-extrabold text-white">پروفایل آماده ارسال برای مربی</h3>
+          </div>
+          <button type="button" id="obCloseModalBtn" aria-label="بستن" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+          <pre id="obReportOutput" class="whitespace-pre-wrap break-words font-vazir text-sm leading-relaxed text-slate-200 bg-slate-950 border border-slate-800 rounded-2xl p-4 select-all"></pre>
+        </div>
+
+        <div class="p-4 sm:p-5 border-t border-slate-800 bg-[#0f172a] space-y-2.5">
+          <button type="button" id="obCopyBtn" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold py-3 px-4 rounded-xl transition cursor-pointer">
+            <span id="obCopyBtnText">کپی متن کامل</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <a id="obWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
+              class="bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#4ade80] font-bold py-3 px-3 rounded-xl text-center text-sm transition">
+              ارسال در واتساپ
+            </a>
+            <a id="obTelegramBtn" href="#" target="_blank" rel="noopener noreferrer"
+              class="bg-[#229ED9]/15 hover:bg-[#229ED9]/25 border border-[#229ED9]/40 text-[#38bdf8] font-bold py-3 px-3 rounded-xl text-center text-sm transition">
+              ارسال در تلگرام
+            </a>
+          </div>
+
+          <button type="button" id="obConfirmEnterBtn"
+            class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+            تأیید و ورود به پنل
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ۳. پنل اصلی تب‌بندی‌شده (#mainAppView)
+       ===================================================================== -->
+  <div id="mainAppView" class="hidden min-h-screen py-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto space-y-6">
+
+      <!-- نوار ناوبری بالا + تب‌ها + قفل / خروج -->
+      <nav class="bg-[#0f172a] border border-[#1e293b] rounded-3xl p-3 sm:p-4 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 bg-slate-950/90 border border-slate-800 p-1.5 rounded-2xl w-full sm:w-auto">
+          <button type="button" id="navTabTracker" data-tab="tracker"
+            class="main-tab-btn flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20">
+            کالری‌شمار
+          </button>
+          <button type="button" id="navTabCheckin" data-tab="checkin"
+            class="main-tab-btn flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-300 hover:text-white">
+            گزارش هفتگی (Check-in)
+          </button>
+        </div>
+
+        <button type="button" id="mainLockBtn"
+          class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold text-xs sm:text-sm transition cursor-pointer self-end sm:self-auto">
+          قفل / خروج
+        </button>
+      </nav>
+
+      <!-- =================================================================
+           تب ۱: کالری‌شمار و ماکروترکر روزانه (#tab-tracker)
+           ================================================================= -->
+      <div id="tab-tracker" class="tab-panel space-y-7">
+
+        <!-- هدر کالری‌شمار -->
+        <header class="bg-[#0f172a] border border-[#1e293b] rounded-3xl p-6 sm:p-7 shadow-2xl flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              محاسبه و کنترل تغذیه
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">کالری‌شمار و ماکروترکر روزانه</h1>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              بانک جامع غذاهای ایرانی (به ازای ۱۰۰ گرم / میلی‌لیتر)، وعده‌ساز چندانتخابی و محاسبه زنده باقیمانده روزانه
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button type="button" id="trCopySummaryBtn"
+              class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold text-sm transition flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+              کپی خلاصه امروز
+            </button>
+
+            <button type="button" id="trNewDayBtn"
+              class="px-5 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-extrabold text-sm transition flex items-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              روز جدید
+            </button>
+          </div>
+        </header>
+
+        <!-- تنظیم اهداف روزانه -->
+        <section class="bg-[#0f172a] border border-[#1e293b] rounded-3xl overflow-hidden shadow-2xl">
+          <div class="px-6 py-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80">
+            <div class="flex items-center gap-3.5">
+              <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 text-sm font-extrabold">۱</span>
+              <div class="space-y-1">
+                <h2 class="text-base sm:text-lg font-extrabold text-white">هدف روزانه کالری و ماکروها</h2>
+                <p id="trGoalSummaryMini" class="text-xs text-emerald-400 font-semibold" dir="ltr">
+                  2500 kcal • 160g P • 280g C • 75g F
+                </p>
+              </div>
+            </div>
+            <button type="button" id="trToggleGoalsBtn"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition cursor-pointer">
+              ویرایش هدف
+            </button>
+          </div>
+
+          <div id="trGoalsBody" class="hidden p-6 sm:p-7 space-y-5">
+            <div>
+              <span class="block text-xs font-bold text-slate-400 mb-3">پیش‌تنظیم‌های سریع</span>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" data-kcal="2500" data-p="160" data-c="280" data-f="75"
+                  class="tr-goal-preset px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer">
+                  پیش‌فرض: 2500 / 160P / 280C / 75F
+                </button>
+                <button type="button" data-kcal="3350" data-p="175" data-c="400" data-f="90"
+                  class="tr-goal-preset px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-emerald-500/40 transition cursor-pointer">
+                  فاز حجم: 3350 / 175P / 400C / 90F
+                </button>
+                <button type="button" data-kcal="2000" data-p="165" data-c="190" data-f="60"
+                  class="tr-goal-preset px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-emerald-500/40 transition cursor-pointer">
+                  فاز کات: 2000 / 165P / 190C / 60F
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div>
+                <label for="trGoalKcal" class="block text-xs font-bold text-slate-300 mb-2">کالری روزانه (kcal)</label>
+                <input type="number" id="trGoalKcal" min="500" max="10000" value="2500" dir="ltr"
+                  class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-4 py-3 text-white font-extrabold text-center focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+              <div>
+                <label for="trGoalProtein" class="block text-xs font-bold text-emerald-400 mb-2">پروتئین (g)</label>
+                <input type="number" id="trGoalProtein" min="10" max="600" value="160" dir="ltr"
+                  class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-4 py-3 text-emerald-300 font-extrabold text-center focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+              <div>
+                <label for="trGoalCarbs" class="block text-xs font-bold text-sky-400 mb-2">کربوهیدرات (g)</label>
+                <input type="number" id="trGoalCarbs" min="0" max="1200" value="280" dir="ltr"
+                  class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-4 py-3 text-sky-300 font-extrabold text-center focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+              <div>
+                <label for="trGoalFat" class="block text-xs font-bold text-amber-400 mb-2">چربی (g)</label>
+                <input type="number" id="trGoalFat" min="5" max="400" value="75" dir="ltr"
+                  class="w-full bg-slate-950/85 border border-slate-700 rounded-xl px-4 py-3 text-amber-300 font-extrabold text-center focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" id="trSaveGoalsBtn"
+                class="px-7 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                ذخیره هدف روزانه
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- داشبورد زنده باقیمانده -->
+        <section class="sticky top-3 z-30 bg-slate-950/90 backdrop-blur-md border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5" id="trDashboardCards"></div>
+        </section>
+
+        <!-- ثبت دستی کالری و ماکرو -->
+        <section class="bg-[#0f172a] border-2 border-emerald-500/60 rounded-3xl p-5 sm:p-6 shadow-2xl shadow-emerald-500/10 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 text-lg font-black">＋</span>
+              <div class="space-y-0.5">
+                <h2 class="text-base sm:text-lg font-extrabold text-white">➕ ثبت دستی کالری و ماکرو</h2>
+                <p class="text-xs text-slate-400">برای غذاهای بیرون‌بر، خانگی یا دستورپخت‌هایی که در لیست نیستند</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">
+              ذخیره آنی در امروز
+            </span>
+          </div>
+
+          <form id="trManualEntryForm" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              <div class="sm:col-span-2 lg:col-span-1">
+                <label for="trManualName" class="block text-xs font-bold text-slate-300 mb-1.5">نام غذا (اختیاری)</label>
+                <input type="text" id="trManualName" placeholder="مثلاً: پیتزا خانگی"
+                  class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+              <div>
+                <label for="trManualKcal" class="block text-xs font-bold text-white mb-1.5">کالری (kcal) *</label>
+                <input type="number" id="trManualKcal" min="1" max="10000" step="1" required placeholder="450" dir="ltr"
+                  class="w-full bg-slate-950/90 border border-emerald-500/40 rounded-xl px-3.5 py-3 text-sm font-extrabold text-white text-center placeholder-slate-600 focus:outline-none focus:border-emerald-400 transition" />
+              </div>
+              <div>
+                <label for="trManualProtein" class="block text-xs font-bold text-emerald-400 mb-1.5">پروتئین (g)</label>
+                <input type="number" id="trManualProtein" min="0" max="500" step="0.5" placeholder="0" dir="ltr"
+                  class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm font-bold text-emerald-300 text-center placeholder-slate-600 focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+              <div>
+                <label for="trManualCarbs" class="block text-xs font-bold text-sky-400 mb-1.5">کربوهیدرات (g)</label>
+                <input type="number" id="trManualCarbs" min="0" max="1000" step="0.5" placeholder="0" dir="ltr"
+                  class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm font-bold text-sky-300 text-center placeholder-slate-600 focus:outline-none focus:border-sky-400 transition" />
+              </div>
+              <div>
+                <label for="trManualFat" class="block text-xs font-bold text-amber-400 mb-1.5">چربی (g)</label>
+                <input type="number" id="trManualFat" min="0" max="500" step="0.5" placeholder="0" dir="ltr"
+                  class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-3 text-sm font-bold text-amber-300 text-center placeholder-slate-600 focus:outline-none focus:border-amber-400 transition" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <p class="text-[11px] text-slate-400">فقط کالری الزامی است؛ ماکروهای خالی به‌صورت صفر ثبت می‌شوند.</p>
+              <button type="submit"
+                class="w-full sm:w-auto px-7 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                افزودن به گزارش امروز
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- بانک کامل غذا + وعده‌ساز چندانتخابی -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <section class="lg:col-span-7 bg-[#0f172a] border border-[#1e293b] rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 text-sm font-extrabold">۲</span>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">انتخاب غذاها (چندانتخابی)</h2>
+              </div>
+              <span id="trFoodCountBadge" class="text-xs font-bold text-slate-400 bg-slate-950 border border-slate-800 px-3 py-1.5 rounded-xl">
+                ۰ مورد
+              </span>
+            </div>
+
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"></path>
+              </svg>
+              <input type="text" id="trSearchInput" placeholder="جست‌وجو در همه غذاها... (مثلاً: تخم‌مرغ، موز، سنگک، سینه مرغ، قورمه، وی)"
+                class="w-full bg-slate-950/90 border border-slate-700 rounded-2xl pr-11 pl-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+            </div>
+
+            <div id="trCategoryPills" class="flex gap-2 overflow-x-auto pb-2 pt-0.5"></div>
+            <div id="trFoodList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[560px] overflow-y-auto pl-1.5 pr-0.5"></div>
+          </section>
+
+          <section class="lg:col-span-5 bg-[#0f172a] border border-emerald-500/30 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 lg:sticky lg:top-40">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-4">
+              <div class="space-y-1">
+                <h2 class="text-base sm:text-lg font-extrabold text-white">وعده در حال ساخت</h2>
+                <p class="text-xs text-slate-400 leading-relaxed">مقدار را با عدد، دکمه‌های +/− یا اسلایدر تنظیم کنید</p>
+              </div>
+              <span id="trTrayCountBadge" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-extrabold shrink-0">۰ قلم</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="trMealLabelSelect" class="block text-xs font-bold text-slate-300 mb-2">نوع وعده</label>
+                <select id="trMealLabelSelect"
+                  class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500 transition">
+                  <option value="صبحانه">صبحانه</option>
+                  <option value="ناهار" selected>ناهار</option>
+                  <option value="شام">شام</option>
+                  <option value="میان‌وعده">میان‌وعده</option>
+                  <option value="قبل/بعد تمرین">قبل/بعد تمرین</option>
+                </select>
+              </div>
+              <div>
+                <label for="trMealCustomName" class="block text-xs font-bold text-slate-300 mb-2">نام دلخواه (اختیاری)</label>
+                <input type="text" id="trMealCustomName" placeholder="مثلاً: ناهار باشگاه"
+                  class="w-full bg-slate-950/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+              </div>
+            </div>
+
+            <div id="trTrayItems" class="space-y-4 max-h-[380px] overflow-y-auto pl-1.5 pr-0.5"></div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="text-xs text-slate-400 font-semibold">جمع این وعده:</div>
+              <div class="grid grid-cols-4 gap-2 text-center">
+                <div class="bg-[#0f172a] rounded-xl py-2 px-1 border border-slate-800 space-y-1">
+                  <div class="text-[10px] text-slate-400">کالری</div>
+                  <div id="trTrayKcal" class="text-sm font-black text-white" dir="ltr">0</div>
+                </div>
+                <div class="bg-[#0f172a] rounded-xl py-2 px-1 border border-slate-800 space-y-1">
+                  <div class="text-[10px] text-slate-400">پروتئین</div>
+                  <div id="trTrayProtein" class="text-sm font-black text-emerald-400" dir="ltr">0g</div>
+                </div>
+                <div class="bg-[#0f172a] rounded-xl py-2 px-1 border border-slate-800 space-y-1">
+                  <div class="text-[10px] text-slate-400">کرب</div>
+                  <div id="trTrayCarbs" class="text-sm font-black text-sky-300" dir="ltr">0g</div>
+                </div>
+                <div class="bg-[#0f172a] rounded-xl py-2 px-1 border border-slate-800 space-y-1">
+                  <div class="text-[10px] text-slate-400">چربی</div>
+                  <div id="trTrayFat" class="text-sm font-black text-amber-300" dir="ltr">0g</div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="trAddMealBtn"
+              class="w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+              افزودن وعده به گزارش امروز
+            </button>
+          </section>
+        </div>
+
+        <!-- وعده‌های ثبت‌شده امروز -->
+        <section class="bg-[#0f172a] border border-[#1e293b] rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 text-sm font-extrabold">۳</span>
+              <h2 class="text-base sm:text-lg font-extrabold text-white">وعده‌های ثبت‌شده امروز</h2>
+            </div>
+            <span id="trLoggedMealsCount" class="text-xs font-bold text-slate-400">۰ وعده ثبت شده</span>
+          </div>
+          <div id="trLoggedMealsList" class="space-y-4"></div>
+        </section>
+
+        <!-- مودال تأیید «روز جدید» -->
+        <div id="trNewDayModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-5">
+          <div class="modal-pop bg-[#0f172a] border border-slate-700 rounded-3xl w-full max-w-md overflow-hidden shadow-2xl p-6 space-y-6">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"></path>
+                </svg>
+              </div>
+              <div class="space-y-1.5">
+                <h3 class="text-lg font-extrabold text-white">شروع روز جدید؟</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                  همه وعده‌های ثبت‌شده امروز پاک می‌شوند، اما <strong class="text-emerald-400">هدف روزانه کالری و ماکروهای شما حفظ خواهد شد</strong>.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <button type="button" id="trConfirmNewDayBtn"
+                class="flex-1 py-3 px-5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm transition cursor-pointer">
+                بله، پاک کن
+              </button>
+              <button type="button" id="trCancelNewDayBtn"
+                class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition cursor-pointer">
+                انصراف
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           تب ۲: فرم گزارش هفتگی (#tab-checkin)
+           ================================================================= -->
+      <div id="tab-checkin" class="hidden tab-panel">
+        <div class="max-w-2xl mx-auto">
+
+          <header class="text-center mb-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-3">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              گزارش پیشرفت هفتگی
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+              فرم گزارش هفتگی <span class="text-emerald-400 font-bold">(Check-in)</span>
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base mt-2">
+              برای تنظیم دقیق برنامه تمرینی و تغذیه هفته آینده
+            </p>
+          </header>
+
+          <form id="ciForm" class="space-y-5" novalidate>
+
+            <!-- بخش ۱: مشخصات پایه -->
+            <section class="bg-[#0f172a] border border-[#1e293b] rounded-2xl p-5 sm:p-6 shadow-xl">
+              <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-800">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 text-sm font-bold">۱</span>
+                <h2 class="text-lg font-bold text-white">مشخصات پایه</h2>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label for="ciClientName" class="block text-sm font-medium text-slate-300 mb-1.5">
+                    نام و نام خانوادگی <span class="text-rose-400">*</span>
+                  </label>
+                  <input type="text" id="ciClientName" required placeholder="مثال: علی رضایی"
+                    class="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                </div>
+
+                <div>
+                  <label for="ciReportDate" class="block text-sm font-medium text-slate-300 mb-1.5">تاریخ گزارش</label>
+                  <input type="text" id="ciReportDate" placeholder="مثال: ۱۴۰۵/۰۹/۲۹"
+                    class="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                </div>
+
+                <div>
+                  <label for="ciWeekNumber" class="block text-sm font-medium text-slate-300 mb-1.5">هفته چندم برنامه هستید؟</label>
+                  <input type="number" id="ciWeekNumber" min="1" max="100" value="1" dir="ltr"
+                    class="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition" />
+                </div>
+              </div>
+
+              <div class="mt-5">
+                <label class="block text-sm font-medium text-slate-300 mb-2">هدف فعلی شما</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciGoal" value="افزایش حجم / وزن" class="sr-only" checked />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">افزایش حجم / وزن</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciGoal" value="کاهش چربی / وزن" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">کاهش چربی / وزن</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciGoal" value="حفظ وضعیت و فرم‌دهی" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">حفظ وضعیت و فرم‌دهی</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- بخش ۲: وزن و تغییرات ظاهری -->
+            <section class="bg-[#0f172a] border border-[#1e293b] rounded-2xl p-5 sm:p-6 shadow-xl">
+              <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-800">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 text-sm font-bold">۲</span>
+                <h2 class="text-lg font-bold text-white">وزن و تغییرات ظاهری</h2>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="ciStartWeight" class="block text-sm font-medium text-slate-300 mb-1.5">وزن ابتدای هفته (کیلوگرم)</label>
+                  <input type="number" step="0.1" id="ciStartWeight" placeholder="مثال: 75.0" dir="ltr"
+                    class="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                </div>
+                <div>
+                  <label for="ciCurrentWeight" class="block text-sm font-medium text-slate-300 mb-1.5">وزن فعلی این هفته (کیلوگرم)</label>
+                  <input type="number" step="0.1" id="ciCurrentWeight" placeholder="مثال: 75.5" dir="ltr"
+                    class="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition" />
+                </div>
+              </div>
+
+              <div class="mt-4 rounded-xl bg-slate-950/80 border border-slate-800 p-3.5 flex items-center justify-between">
+                <span class="text-sm text-slate-400">میزان تغییر وزن این هفته:</span>
+                <span id="ciWeightDiffValue" class="text-sm font-bold text-slate-400" dir="ltr">—</span>
+              </div>
+
+              <div class="mt-5">
+                <label class="block text-sm font-medium text-slate-300 mb-2">وضعیت عکس‌های چک‌آپ</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciPhotos" value="ارسال شد (با نور و زاویه ثابت)" class="sr-only" checked />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">ارسال شد (با نور و زاویه ثابت)</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciPhotos" value="این هفته نوبت عکس نبود" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">این هفته نوبت عکس نبود</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- بخش ۳: پایبندی به برنامه تغذیه -->
+            <section class="bg-[#0f172a] border border-[#1e293b] rounded-2xl p-5 sm:p-6 shadow-xl">
+              <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-800">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 text-sm font-bold">۳</span>
+                <h2 class="text-lg font-bold text-white">پایبندی به برنامه تغذیه</h2>
+              </div>
+
+              <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="ciNutritionSlider" class="text-sm font-medium text-slate-300">درصد پایبندی به کالری و ماکروها</label>
+                  <span id="ciNutritionBadge" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-sm" dir="ltr">80%</span>
+                </div>
+                <input type="range" id="ciNutritionSlider" dir="ltr" min="0" max="100" step="5" value="80" />
+                <div class="flex justify-between text-xs text-slate-500 mt-1.5" dir="ltr">
+                  <span>0%</span>
+                  <span>50%</span>
+                  <span>100%</span>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="block text-sm font-medium text-slate-300 mb-2">وضعیت اشتها در طول هفته</label>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciAppetite" value="کم" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center justify-center gap-2 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-3.5 h-3.5 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">کم</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciAppetite" value="عادی" class="sr-only" checked />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center justify-center gap-2 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-3.5 h-3.5 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">عادی</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciAppetite" value="زیاد" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center justify-center gap-2 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-3.5 h-3.5 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">زیاد</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label for="ciNutritionChallenge" class="block text-sm font-medium text-slate-300 mb-1.5">بیشترین چالش تغذیه این هفته (اختیاری)</label>
+                <textarea id="ciNutritionChallenge" rows="2" placeholder="مثلاً: کم آوردن پروتئین، خوردن غذای بیرون، مهمانی..."
+                  class="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition resize-none"></textarea>
+              </div>
+            </section>
+
+            <!-- بخش ۴: تمرین و کیفیت جلسات -->
+            <section class="bg-[#0f172a] border border-[#1e293b] rounded-2xl p-5 sm:p-6 shadow-xl">
+              <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-800">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 text-sm font-bold">۴</span>
+                <h2 class="text-lg font-bold text-white">پایبندی به تمرین و کیفیت جلسات</h2>
+              </div>
+
+              <div class="mb-5">
+                <label for="ciSessionsCompleted" class="block text-sm font-medium text-slate-300 mb-1.5">تعداد جلسات انجام‌شده در هفته (۰ تا ۷)</label>
+                <select id="ciSessionsCompleted"
+                  class="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition">
+                  <option value="0">۰ جلسه (استراحت کامل / بدون تمرین)</option>
+                  <option value="1">۱ جلسه</option>
+                  <option value="2">۲ جلسه</option>
+                  <option value="3">۳ جلسه</option>
+                  <option value="4">۴ جلسه</option>
+                  <option value="5" selected>۵ جلسه</option>
+                  <option value="6">۶ جلسه</option>
+                  <option value="7">۷ جلسه</option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label class="block text-sm font-medium text-slate-300 mb-2">کیفیت تمرین و پیشرفت وزنه‌ها</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciWorkoutQuality" value="عالی و رو به رشد" class="sr-only" checked />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">عالی و رو به رشد</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciWorkoutQuality" value="متوسط و ثابت" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">متوسط و ثابت</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciWorkoutQuality" value="افت انرژی یا وزنه" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">افت انرژی یا وزنه</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label for="ciWorkoutChallenge" class="block text-sm font-medium text-slate-300 mb-1.5">آیا در اجرای حرکتی یا شلوغی دستگاه مشکل داشتید؟ (اختیاری)</label>
+                <textarea id="ciWorkoutChallenge" rows="2" placeholder="نام حرکت یا دستگاه مورد نظر را بنویسید..."
+                  class="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition resize-none"></textarea>
+              </div>
+            </section>
+
+            <!-- بخش ۵: ریکاوری، خواب و وضعیت عمومی -->
+            <section class="bg-[#0f172a] border border-[#1e293b] rounded-2xl p-5 sm:p-6 shadow-xl">
+              <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-800">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 text-sm font-bold">۵</span>
+                <h2 class="text-lg font-bold text-white">ریکاوری، خواب و وضعیت عمومی</h2>
+              </div>
+
+              <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                  <label for="ciSleepSlider" class="text-sm font-medium text-slate-300">میانگین ساعت خواب شبانه</label>
+                  <span id="ciSleepBadge" class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-sm">۷.۵ ساعت</span>
+                </div>
+                <input type="range" id="ciSleepSlider" dir="ltr" min="3" max="12" step="0.5" value="7.5" />
+                <div class="flex justify-between text-xs text-slate-500 mt-1.5" dir="ltr">
+                  <span>3h</span>
+                  <span>7.5h</span>
+                  <span>12h</span>
+                </div>
+              </div>
+
+              <div class="mb-5">
+                <label class="block text-sm font-medium text-slate-300 mb-2">کیفیت خواب و سرحالی در طول روز</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciSleepQuality" value="خوب" class="sr-only" checked />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center justify-center gap-2 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-3.5 h-3.5 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">خوب</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciSleepQuality" value="متوسط" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center justify-center gap-2 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-3.5 h-3.5 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">متوسط</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciSleepQuality" value="خسته و کم‌انرژی" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center justify-center gap-2 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-3.5 h-3.5 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">خسته و کم‌انرژی</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-slate-300 mb-2">وضعیت کوفتگی و مفاصل</label>
+                <div class="grid grid-cols-1 gap-2.5">
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciSoreness" value="کوفتگی طبیعی عضله" class="sr-only" checked />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">کوفتگی طبیعی عضله</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciSoreness" value="خستگی زیاد مداوم" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">خستگی زیاد مداوم</span>
+                    </div>
+                  </label>
+                  <label class="ci-option-card cursor-pointer">
+                    <input type="radio" name="ciSoreness" value="درد مفصل یا فشار غیرعادی" class="sr-only" />
+                    <div class="border border-slate-700 bg-slate-950/50 rounded-xl p-3 flex items-center gap-2.5 text-sm text-slate-300 transition hover:border-slate-500">
+                      <span class="ci-indicator-dot w-4 h-4 rounded-full border-2 border-slate-500 shrink-0 transition"></span>
+                      <span class="font-medium">درد مفصل یا فشار غیرعادی</span>
+                    </div>
+                  </label>
+                </div>
+
+                <div id="ciPainLocationWrapper" class="hidden mt-3">
+                  <label for="ciPainLocation" class="block text-sm font-medium text-amber-400 mb-1.5">دقیقاً کجا احساس درد یا فشار دارید؟</label>
+                  <input type="text" id="ciPainLocation" placeholder="مثال: سرشانه چپ، زانوی راست، گودی کمر..."
+                    class="w-full bg-slate-950/70 border border-amber-500/50 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+                </div>
+              </div>
+            </section>
+
+            <!-- بخش ۶: پیام برای مربی -->
+            <section class="bg-[#0f172a] border border-[#1e293b] rounded-2xl p-5 sm:p-6 shadow-xl">
+              <div class="flex items-center gap-2.5 mb-4 pb-3 border-b border-slate-800">
+                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 text-sm font-bold">۶</span>
+                <h2 class="text-lg font-bold text-white">پیام برای مربی</h2>
+              </div>
+              <textarea id="ciClientMessage" rows="3" placeholder="هر نکته، سؤال، تغییر برنامه روزانه یا درخواستی برای هفته آینده دارید اینجا بنویسید..."
+                class="w-full bg-slate-950/70 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition resize-none"></textarea>
+            </section>
+
+            <div class="pt-2 space-y-3">
+              <button type="submit"
+                class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                آماده‌سازی گزارش برای ارسال به مربی
+              </button>
+              <button type="button" id="ciResetBtn"
+                class="w-full bg-slate-800/80 hover:bg-slate-800 text-slate-300 font-medium text-sm py-3 px-6 rounded-xl border border-slate-700 transition cursor-pointer">
+                پاک کردن فرم و شروع دوباره
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- مودال پیش‌نمایش و ارسال گزارش هفتگی -->
+        <div id="ciPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+          <div class="modal-pop bg-[#0f172a] border border-slate-700 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <h3 class="text-base sm:text-lg font-bold text-white">پیش‌نمایش گزارش آماده ارسال</h3>
+              </div>
+              <button id="ciCloseModalBtn" type="button" class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-800 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1">
+              <pre id="ciReportOutput" class="whitespace-pre-wrap break-words font-vazir text-sm leading-relaxed text-slate-200 bg-slate-950 border border-slate-800 rounded-xl p-4 select-all"></pre>
+            </div>
+
+            <div class="p-4 sm:p-5 border-t border-slate-800 bg-[#0f172a] space-y-2.5">
+              <button id="ciCopyBtn" type="button"
+                class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 px-4 rounded-xl transition cursor-pointer">
+                <span id="ciCopyBtnText">کپی متن گزارش</span>
+              </button>
+              <div class="grid grid-cols-2 gap-2.5">
+                <a id="ciWhatsappLink" href="#" target="_blank" rel="noopener noreferrer"
+                  class="bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#4ade80] font-semibold py-3 px-3 rounded-xl transition flex items-center justify-center text-sm">
+                  ارسال در واتساپ
+                </a>
+                <a id="ciTelegramLink" href="#" target="_blank" rel="noopener noreferrer"
+                  class="bg-[#229ED9]/15 hover:bg-[#229ED9]/25 border border-[#229ED9]/40 text-[#38bdf8] font-semibold py-3 px-3 rounded-xl transition flex items-center justify-center text-sm">
+                  ارسال در تلگرام
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="text-center text-xs text-slate-500 py-4 leading-relaxed">
+        اطلاعات هدف، وعده‌ها و وضعیت ثبت‌نام شما به‌صورت خودکار در حافظه مرورگر همین دستگاه ذخیره می‌شوند.
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // =========================================================================
+      // تنظیمات مشترک مربی و کلیدهای ذخیره‌سازی
+      // =========================================================================
+      const COACH_WHATSAPP = "989141420369";
+      const COACH_TELEGRAM = "AryaSeye";
+
+      const GATE_API = "https://coach-gate.seydaryaseyedi.workers.dev"; // آدرس Worker شما، بدون / در آخر
+      const STORAGE_KEY_AUTH = 'coach_gate_auth_v1';
+      const STORAGE_KEY_DEVICE = 'coach_gate_dev_v1';
+      const STORAGE_KEY_ONBOARDING_DONE = 'persian_coach_onboarding_done_v1';
+      const STORAGE_KEY_GOALS = 'persian_macro_tracker_goals_v3';
+      const STORAGE_KEY_MEALS = 'persian_macro_tracker_meals_v3';
+
+      function normalizeAccessCode(val) {
+        return String(val || '')
+          .replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0))
+          .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660))
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, '');
+      }
+
+      function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, v); } catch { /* نادیده گرفتن خطای حافظه */ } }
+      function lsDel(k) { try { localStorage.removeItem(k); } catch { /* نادیده گرفتن خطای حافظه */ } }
+
+      function getDeviceId() {
+        const d = lsGet(STORAGE_KEY_DEVICE);
+        if (d && /^[A-Za-z0-9-]{8,64}$/.test(d)) return d;
+        const n = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        lsSet(STORAGE_KEY_DEVICE, n);
+        return n;
+      }
+
+      function getAuth() {
+        try {
+          const a = JSON.parse(lsGet(STORAGE_KEY_AUTH) || 'null');
+          return a && a.c && a.d ? a : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function callGate(path, body) {
+        const ctl = window.AbortController ? new AbortController() : null;
+        const timer = setTimeout(() => { if (ctl) ctl.abort(); }, 12000);
+        return fetch(GATE_API + path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: ctl ? ctl.signal : undefined
+        })
+          .then(r => r.json().then(data => ({ status: r.status, data })))
+          .finally(() => clearTimeout(timer));
+      }
+
+      function toPersianDigits(val) {
+        return String(val).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // اعلان Toast سفارشی (بدون alert)
+      const globalToast = document.getElementById('globalToast');
+      const globalToastText = document.getElementById('globalToastText');
+      let toastTimer = null;
+      function showToast(message, isError = false) {
+        if (!globalToast || !globalToastText) return;
+        globalToastText.textContent = message;
+        globalToast.className = isError
+          ? 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md px-5 py-3.5 rounded-2xl shadow-2xl border border-rose-400/70 bg-rose-600/95 text-white text-sm font-bold flex items-center gap-3 backdrop-blur-md'
+          : 'fixed top-5 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-md px-5 py-3.5 rounded-2xl shadow-2xl border border-emerald-400/70 bg-emerald-500 text-slate-950 text-sm font-extrabold flex items-center gap-3 backdrop-blur-md';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => globalToast.classList.add('hidden'), 2600);
+      }
+
+      // کپی امن با execCommand('copy')
+      function copyTextSafe(text, successMsg, onSuccess) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          const ok = document.execCommand('copy');
+          if (ok) {
+            if (onSuccess) onSuccess();
+            else showToast(successMsg || 'متن با موفقیت کپی شد.');
+          } else {
+            showToast('امکان کپی خودکار نبود؛ متن را دستی انتخاب کنید.', true);
+          }
+        } catch {
+          showToast('امکان کپی خودکار نبود؛ متن را دستی انتخاب کنید.', true);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      // =========================================================================
+      // ۱. کنترل نمایش نماها (Gate -> Onboarding یک‌باره -> Main Tabs)
+      // =========================================================================
+      const accessGate = document.getElementById('accessGate');
+      const accessGateForm = document.getElementById('accessGateForm');
+      const accessCodeInput = document.getElementById('accessCodeInput');
+      const accessErrorMsg = document.getElementById('accessErrorMsg');
+      const onboardingView = document.getElementById('onboardingView');
+      const mainAppView = document.getElementById('mainAppView');
+      const obLockBtn = document.getElementById('obLockBtn');
+      const mainLockBtn = document.getElementById('mainLockBtn');
+
+      function applyAppRouting() {
+        let isUnlocked = false;
+        let isOnboardingDone = false;
+        try {
+          isUnlocked = Boolean(getAuth());
+          isOnboardingDone = localStorage.getItem(STORAGE_KEY_ONBOARDING_DONE) === 'true';
+        } catch {
+          isUnlocked = false;
+        }
+
+        if (!isUnlocked) {
+          accessGate.classList.remove('hidden');
+          onboardingView.classList.add('hidden');
+          mainAppView.classList.add('hidden');
+          document.body.classList.add('overflow-hidden');
+          return;
+        }
+
+        document.body.classList.remove('overflow-hidden');
+        accessGate.classList.add('hidden');
+
+        if (!isOnboardingDone) {
+          onboardingView.classList.remove('hidden');
+          mainAppView.classList.add('hidden');
+        } else {
+          onboardingView.classList.add('hidden');
+          mainAppView.classList.remove('hidden');
+        }
+      }
+
+      function handleLock() {
+        try {
+          localStorage.removeItem(STORAGE_KEY_AUTH);
+        } catch {
+          // نادیده گرفتن خطای حافظه
+        }
+        if (accessCodeInput) accessCodeInput.value = '';
+        if (accessErrorMsg) accessErrorMsg.classList.add('hidden');
+        applyAppRouting();
+        showToast('پنل قفل شد.');
+      }
+
+      const accessSubmitBtn = accessGateForm.querySelector('button[type="submit"]');
+      let gateBusy = false;
+
+      function showGateError(msg) {
+        accessErrorMsg.textContent = msg;
+        accessErrorMsg.classList.remove('hidden');
+      }
+
+      accessGateForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (gateBusy) return; // جلوگیری از دابل‌کلیک
+        const normalized = normalizeAccessCode(accessCodeInput.value);
+        if (!normalized) { showGateError('کد را وارد کنید.'); return; }
+        gateBusy = true;
+        if (accessSubmitBtn) accessSubmitBtn.disabled = true;
+        accessErrorMsg.classList.add('hidden');
+        const dev = getDeviceId();
+        callGate('/redeem', { code: normalized, device: dev }).then(x => {
+          if (x.data && x.data.ok) {
+            lsSet(STORAGE_KEY_AUTH, JSON.stringify({ c: normalized, d: dev }));
+            accessCodeInput.value = '';
+            applyAppRouting();
+            showToast('خوش آمدید!');
+          } else if (x.data && x.data.reason === 'used') {
+            showGateError('این کد قبلاً استفاده شده است.');
+          } else if (x.data && x.data.reason === 'invalid') {
+            showGateError('کد نامعتبر است.');
+          } else {
+            showGateError('خطایی رخ داد. دوباره تلاش کنید.');
+          }
+        }).catch(() => {
+          showGateError('اتصال برقرار نشد. دوباره تلاش کنید.');
+        }).finally(() => {
+          gateBusy = false;
+          if (accessSubmitBtn) accessSubmitBtn.disabled = false;
+        });
+      });
+
+      // بررسی پس‌زمینه: فقط پاسخ قطعی «نه» سرور قفل می‌کند؛ آفلاین بودن مشکلی ایجاد نمی‌کند
+      function verifySavedAccess() {
+        const auth = getAuth();
+        if (!auth) return;
+        callGate('/verify', { code: auth.c, device: auth.d }).then(x => {
+          if (x.status === 200 && x.data && x.data.ok === false) {
+            lsDel(STORAGE_KEY_AUTH);
+            applyAppRouting();
+          }
+        }).catch(() => {});
+      }
+
+      obLockBtn.addEventListener('click', handleLock);
+      mainLockBtn.addEventListener('click', handleLock);
+
+      // سوییچ بین تب‌های اصلی (کالری‌شمار / گزارش هفتگی)
+      const tabTracker = document.getElementById('tab-tracker');
+      const tabCheckin = document.getElementById('tab-checkin');
+      const mainTabBtns = document.querySelectorAll('.main-tab-btn');
+
+      function switchMainTab(tabName) {
+        const isTracker = tabName === 'tracker';
+        tabTracker.classList.toggle('hidden', !isTracker);
+        tabCheckin.classList.toggle('hidden', isTracker);
+
+        mainTabBtns.forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'main-tab-btn flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
+            : 'main-tab-btn flex-1 sm:flex-initial px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-300 hover:text-white';
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      mainTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
+      });
+
+      // =========================================================================
+      // ۲. منطق فرم ثبت‌نام ۴ مرحله‌ای یک‌باره (#onboardingView)
+      // =========================================================================
+      let obStep = 1;
+      const obTotalSteps = 4;
+      const obPrevBtn = document.getElementById('obPrevBtn');
+      const obNextBtn = document.getElementById('obNextBtn');
+      const obSubmitBtn = document.getElementById('obSubmitBtn');
+      const obStepCounterText = document.getElementById('obStepCounterText');
+      const obProgressPercentText = document.getElementById('obProgressPercentText');
+      const obProgressBar = document.getElementById('obProgressBar');
+      const obStepPills = document.querySelectorAll('.ob-step-pill');
+      const obInjuriesText = document.getElementById('obInjuriesText');
+
+      function renderObStep(step) {
+        obStep = step;
+        for (let i = 1; i <= obTotalSteps; i++) {
+          const panel = document.getElementById(`ob-step-${i}`);
+          if (panel) panel.classList.toggle('hidden', i !== step);
+        }
+        obPrevBtn.classList.toggle('hidden', step === 1);
+        obNextBtn.classList.toggle('hidden', step === obTotalSteps);
+        obSubmitBtn.classList.toggle('hidden', step !== obTotalSteps);
+
+        obStepCounterText.textContent = `مرحله ${toPersianDigits(step)} از ${toPersianDigits(obTotalSteps)}`;
+        const pct = Math.round((step / obTotalSteps) * 100);
+        obProgressPercentText.textContent = `${pct}%`;
+        obProgressBar.style.width = `${pct}%`;
+
+        obStepPills.forEach(pill => {
+          const s = Number(pill.dataset.obGoto);
+          const badge = pill.querySelector('span:first-child');
+          if (s === step) {
+            pill.className = 'ob-step-pill flex flex-col items-center gap-1 p-2 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-300 transition cursor-pointer';
+            badge.className = 'w-6 h-6 rounded-full bg-emerald-500 text-slate-950 text-xs font-extrabold flex items-center justify-center';
+          } else if (s < step) {
+            pill.className = 'ob-step-pill flex flex-col items-center gap-1 p-2 rounded-xl border border-emerald-500/40 bg-[#0f172a] text-emerald-400 transition cursor-pointer';
+            badge.className = 'w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center justify-center';
+          } else {
+            pill.className = 'ob-step-pill flex flex-col items-center gap-1 p-2 rounded-xl border border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 transition cursor-pointer';
+            badge.className = 'w-6 h-6 rounded-full bg-slate-800 text-slate-300 text-xs font-bold flex items-center justify-center';
+          }
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function validateObStep1() {
+        const nameEl = document.getElementById('obFullName');
+        const ageEl = document.getElementById('obAge');
+        const heightEl = document.getElementById('obHeightCm');
+        const weightEl = document.getElementById('obWeightKg');
+        if (!nameEl.value.trim()) {
+          showToast('لطفاً نام و نام خانوادگی را وارد کنید.', true);
+          nameEl.focus();
+          return false;
+        }
+        const age = parseFloat(ageEl.value);
+        if (isNaN(age) || age < 12 || age > 95) {
+          showToast('لطفاً سن معتبر (۱۲ تا ۹۵) وارد کنید.', true);
+          ageEl.focus();
+          return false;
+        }
+        const h = parseFloat(heightEl.value);
+        if (isNaN(h) || h < 120 || h > 230) {
+          showToast('لطفاً قد معتبر (۱۲۰ تا ۲۳۰ سانتی‌متر) وارد کنید.', true);
+          heightEl.focus();
+          return false;
+        }
+        const w = parseFloat(weightEl.value);
+        if (isNaN(w) || w < 35 || w > 250) {
+          showToast('لطفاً وزن فعلی معتبر وارد کنید.', true);
+          weightEl.focus();
+          return false;
+        }
+        return true;
+      }
+
+      obNextBtn.addEventListener('click', () => {
+        if (obStep === 1 && !validateObStep1()) return;
+        if (obStep < obTotalSteps) renderObStep(obStep + 1);
+      });
+      obPrevBtn.addEventListener('click', () => {
+        if (obStep > 1) renderObStep(obStep - 1);
+      });
+      obStepPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          const target = Number(pill.dataset.obGoto);
+          if (target > 1 && !validateObStep1()) return;
+          renderObStep(target);
+        });
+      });
+
+      // BMI زنده
+      const obHeightInput = document.getElementById('obHeightCm');
+      const obWeightInput = document.getElementById('obWeightKg');
+      const obBmiBadge = document.getElementById('obBmiBadge');
+      const obBmiStatus = document.getElementById('obBmiStatus');
+      function updateObBMI() {
+        const h = parseFloat(obHeightInput.value);
+        const w = parseFloat(obWeightInput.value);
+        if (!h || !w || h <= 0) {
+          obBmiBadge.textContent = 'BMI: —';
+          obBmiStatus.textContent = 'قد و وزن را وارد کنید تا محاسبه شود';
+          obBmiBadge.className = 'px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-extrabold text-sm';
+          return;
+        }
+        const bmi = w / Math.pow(h / 100, 2);
+        obBmiBadge.textContent = `BMI: ${bmi.toFixed(1)}`;
+        if (bmi < 18.5) {
+          obBmiStatus.textContent = 'کم‌وزن (مناسب فاز حجم تدریجی)';
+          obBmiBadge.className = 'px-3.5 py-1.5 rounded-xl bg-sky-500/15 text-sky-300 font-extrabold text-sm';
+        } else if (bmi < 25) {
+          obBmiStatus.textContent = 'نرمال و متعادل';
+          obBmiBadge.className = 'px-3.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400 font-extrabold text-sm';
+        } else if (bmi < 30) {
+          obBmiStatus.textContent = 'اضافه‌وزن (مناسب ریکامپوزیشن یا کات)';
+          obBmiBadge.className = 'px-3.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-300 font-extrabold text-sm';
+        } else {
+          obBmiStatus.textContent = 'چاقی (اولویت کاهش چربی و مفاصل)';
+          obBmiBadge.className = 'px-3.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 font-extrabold text-sm';
+        }
+      }
+      obHeightInput.addEventListener('input', updateObBMI);
+      obWeightInput.addEventListener('input', updateObBMI);
+
+      let obSelectedDays = '۴ روز در هفته';
+      document.querySelectorAll('.ob-day-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          obSelectedDays = pill.dataset.obDays;
+          document.querySelectorAll('.ob-day-pill').forEach(p => {
+            p.className = 'ob-day-pill py-3 px-2 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer';
+          });
+          pill.className = 'ob-day-pill py-3 px-2 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-300 text-sm font-bold transition cursor-pointer';
+        });
+      });
+
+      const obSessionDuration = document.getElementById('obSessionDuration');
+      const obSessionDurationBadge = document.getElementById('obSessionDurationBadge');
+      obSessionDuration.addEventListener('input', () => {
+        obSessionDurationBadge.textContent = `${toPersianDigits(obSessionDuration.value)} دقیقه`;
+      });
+
+      document.querySelectorAll('.ob-injury-tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+          const val = tag.dataset.obInjury;
+          if (val === 'بدون آسیب‌دیدگی') {
+            obInjuriesText.value = 'بدون آسیب‌دیدگی';
+            return;
+          }
+          const cur = obInjuriesText.value.replace('بدون آسیب‌دیدگی', '').trim();
+          const parts = cur ? cur.split('،').map(s => s.trim()).filter(Boolean) : [];
+          if (!parts.includes(val)) parts.push(val);
+          obInjuriesText.value = parts.join('، ');
+        });
+      });
+
+      let obSelectedMeals = '۴ وعده در روز';
+      document.querySelectorAll('.ob-meal-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          obSelectedMeals = pill.dataset.obMeals;
+          document.querySelectorAll('.ob-meal-pill').forEach(p => {
+            p.className = 'ob-meal-pill py-3 rounded-xl border border-slate-700 bg-slate-950/70 text-slate-300 text-sm font-bold transition cursor-pointer';
+          });
+          pill.className = 'ob-meal-pill py-3 rounded-xl border border-emerald-500 bg-emerald-500/15 text-emerald-300 text-sm font-bold transition cursor-pointer';
+        });
+      });
+
+      const obSleepHours = document.getElementById('obSleepHours');
+      const obSleepHoursBadge = document.getElementById('obSleepHoursBadge');
+      obSleepHours.addEventListener('input', () => {
+        obSleepHoursBadge.textContent = `${toPersianDigits(obSleepHours.value)} ساعت`;
+      });
+
+      function getRadioValue(name) {
+        const el = document.querySelector(`input[name="${name}"]:checked`);
+        return el ? el.value : 'ثبت نشده';
+      }
+
+      const obForm = document.getElementById('obForm');
+      const obPreviewModal = document.getElementById('obPreviewModal');
+      const obReportOutput = document.getElementById('obReportOutput');
+      const obWhatsappBtn = document.getElementById('obWhatsappBtn');
+      const obTelegramBtn = document.getElementById('obTelegramBtn');
+      const obCopyBtn = document.getElementById('obCopyBtn');
+      const obCopyBtnText = document.getElementById('obCopyBtnText');
+      const obCloseModalBtn = document.getElementById('obCloseModalBtn');
+      const obConfirmEnterBtn = document.getElementById('obConfirmEnterBtn');
+
+      obForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validateObStep1()) {
+          renderObStep(1);
+          return;
+        }
+        const equipmentList = Array.from(document.querySelectorAll('input[name="obEquipment"]:checked')).map(i => i.value);
+        const report = [
+          `📝 *ثبت‌نام و ارزیابی اولیه*`,
+          `━━━━━━━━━━━━━━`,
+          `👤 *نام و نام خانوادگی:* ${document.getElementById('obFullName').value.trim()}`,
+          `🎂 *سن:* ${document.getElementById('obAge').value.trim()} سال | 📏 *قد:* ${document.getElementById('obHeightCm').value.trim()} سانتی‌متر`,
+          `⚖️ *وزن فعلی:* ${document.getElementById('obWeightKg').value.trim()} کیلوگرم | 🎯 *وزن هدف:* ${document.getElementById('obTargetWeightKg').value.trim() || 'ثبت نشده'}`,
+          `📊 *BMI:* ${obBmiBadge.textContent.replace('BMI: ', '')}`,
+          `🏆 *هدف اصلی:* ${getRadioValue('obPrimaryGoal')}`,
+          `🗒 *یادداشت بدنی:* ${document.getElementById('obBodyNote').value.trim() || 'ندارد'}`,
+          ``,
+          `🏋️ *سابقه و زمان‌بندی تمرین*`,
+          `• سطح تجربه: ${getRadioValue('obExperience')}`,
+          `• روزهای تمرین: ${obSelectedDays}`,
+          `• مدت هر جلسه: ${obSessionDuration.value} دقیقه`,
+          `• سبک ترجیحی: ${getRadioValue('obTrainingStyle')}`,
+          ``,
+          `🛠 *تجهیزات و محدودیت‌ها*`,
+          `• محیط تمرین: ${getRadioValue('obEnvironment')}`,
+          `• تجهیزات در دسترس: ${equipmentList.length ? equipmentList.join('، ') : 'ثبت نشده'}`,
+          `• آسیب‌دیدگی/محدودیت: ${obInjuriesText.value.trim() || 'بدون آسیب‌دیدگی'}`,
+          `• حرکات نامحبوب/ناموجود: ${document.getElementById('obDislikedExercises').value.trim() || 'ندارد'}`,
+          ``,
+          `🥗 *تغذیه و سبک زندگی*`,
+          `• وعده‌های غذایی: ${obSelectedMeals}`,
+          `• میانگین خواب: ${obSleepHours.value} ساعت`,
+          `• فعالیت خارج از باشگاه: ${getRadioValue('obActivityLevel')}`,
+          `• محدودیت/حساسیت غذایی: ${document.getElementById('obDietaryRestrictions').value.trim() || 'ندارد'}`,
+          ``,
+          `💬 *پیام نهایی برای مربی:*`,
+          `${document.getElementById('obFinalMessage').value.trim() || 'ندارد'}`
+        ].join('\n');
+
+        obReportOutput.textContent = report;
+        const encoded = encodeURIComponent(report);
+        obWhatsappBtn.href = `https://wa.me/${COACH_WHATSAPP}?text=${encoded}`;
+        obTelegramBtn.href = `https://t.me/${COACH_TELEGRAM}?text=${encoded}`;
+        obPreviewModal.classList.remove('hidden');
+      });
+
+      obCloseModalBtn.addEventListener('click', () => obPreviewModal.classList.add('hidden'));
+      obPreviewModal.addEventListener('click', (e) => {
+        if (e.target === obPreviewModal) obPreviewModal.classList.add('hidden');
+      });
+      obCopyBtn.addEventListener('click', () => {
+        copyTextSafe(obReportOutput.textContent, '', () => {
+          obCopyBtnText.textContent = 'کپی شد! ✅';
+          setTimeout(() => { obCopyBtnText.textContent = 'کپی متن کامل'; }, 2000);
+        });
+      });
+
+      // تأیید و ورود دائمی به پنل (ثبت‌نام دیگر باز نمی‌شود)
+      obConfirmEnterBtn.addEventListener('click', () => {
+        try {
+          localStorage.setItem(STORAGE_KEY_ONBOARDING_DONE, 'true');
+        } catch {
+          // نادیده گرفتن خطای حافظه
+        }
+        obPreviewModal.classList.add('hidden');
+        applyAppRouting();
+        switchMainTab('tracker');
+        showToast('ثبت‌نام تکمیل شد؛ به پنل خوش آمدید!');
+      });
+
+      // =========================================================================
+      // ۳. منطق کالری‌شمار و ماکروترکر روزانه (#tab-tracker)
+      // =========================================================================
+      const CATEGORIES = {
+        0: 'همه', 1: 'نان‌ها', 2: 'غلات و نشاسته', 3: 'برنج و پلوها', 4: 'دسرهای سنتی',
+        5: 'حلیم', 6: 'آش، سوپ و آبگوشت', 7: 'خورش‌ها', 8: 'کوکو، خوراک و غذاهای خانگی',
+        9: 'گوشت و کباب‌ها', 10: 'مرغ و ماکیان', 11: 'ماهی و دریایی', 12: 'تخم‌مرغ',
+        13: 'لبنیات', 14: 'روغن و کره', 15: 'حبوبات', 16: 'آجیل و مغزها',
+        17: 'سبزیجات و سالاد', 18: 'فست‌فود و غذاهای آماده', 19: 'تنقلات', 20: 'میوه‌ها',
+        21: 'خشکبار و شیرین‌کننده‌ها', 22: 'شیرینی و دسر', 23: 'نوشیدنی‌ها',
+        24: 'سس، چاشنی و ادویه', 25: 'مکمل و پروتئین گیاهی',
+      };
+
+      const RAW_FOODS = `
+نان سنگک|1|255|8.5|52|1.2|هر نان ≈ ۳۰۰ تا ۴۰۰ گرم
+نان بربری|1|270|9|54|2|هر نان ≈ ۲۵۰–۳۰۰ گرم
+نان لواش|1|270|9|56|1|هر برگ ≈ ۴۰ تا ۸۰ گرم
+نان تافتون|1|265|9|54|1.5|هر نان ≈ ۱۰۰ تا ۱۵۰ گرم
+نان جو|1|250|9|50|1.5|
+نان سبوس‌دار|1|245|10|45|3|
+نان تست سفید|1|265|9|49|3.2|هر برش ≈ ۳۰ گرم
+نان تست گندم کامل|1|250|12|43|3.5|هر برش ≈ ۳۰ گرم
+نان باگت / فانتزی|1|265|9|55|1|
+نان همبرگر|1|275|9|50|4.5|هر عدد ≈ ۶۰ گرم
+برنج سفید (خام)|2|350|7|79|0.6|خام
+برنج سفید (پخته، ساده)|2|130|2.7|29|0.3|آبکش بدون روغن
+برنج قهوه‌ای (پخته)|2|125|2.7|26|1|
+ماکارونی (خام)|2|355|12.5|73|1.5|خام
+ماکارونی (پخته)|2|155|5.8|31|0.9|پخته ساده
+جو دوسر (خام)|2|380|13.5|66|7|خام
+جو دوسر (پخته با آب)|2|70|2.5|12|1.5|
+کینوا (پخته)|2|120|4.4|21|1.9|
+بلغور گندم (پخته)|2|85|3|17.5|0.2|
+جو پرک (خام)|2|355|10|77|1.2|خام
+ذرت بوداده (بدون روغن)|2|385|13|78|4.5|فیبر بالا
+کورن‌فلکس|2|365|7|84|0.4|
+گرانولا|2|475|10|64|20|
+آرد گندم سفید|2|355|10|76|1|
+آرد گندم کامل|2|350|13|70|2.5|
+نشاسته ذرت|2|365|0.3|91|0.1|
+چلو (برنج آبکش با کره)|3|165|3|31|3.5|هر پرس ≈ ۲۵۰ تا ۳۰۰ گرم
+کته|3|150|3|29|2.5|
+ته‌دیگ برنجی|3|265|4|42|9|
+ته‌دیگ سیب‌زمینی|3|205|2.5|24|11|
+ته‌دیگ نان لواش|3|320|8|45|12|
+سبزی‌پلو (ساده)|3|155|3.5|28|3.5|
+باقالی‌پلو (بدون گوشت)|3|165|4|27|4.5|
+باقالی‌پلو با ماهیچه|3|195|10|21|8|
+زرشک‌پلو با مرغ|3|175|9|23|5|مرغ بدون پوست
+آلبالوپلو با مرغ|3|170|9|24|4.5|
+عدس‌پلو با گوشت|3|180|6|29|4.5|با کشمش و خرما
+لوبیاپلو با گوشت|3|160|7|22|5|
+شویدپلو با ماهی|3|165|11|21|4|
+کلم‌پلو با گوشت|3|160|6|23|5|
+استانبولی‌پلو|3|165|6|25|4.5|
+مرصع‌پلو با مرغ|3|205|9|27|7|
+رشته‌پلو|3|170|3|30|4|
+ماکارونی ایرانی با گوشت|3|185|8|25|6|
+ته‌چین مرغ|3|195|11|20|8|
+ته‌چین اسفناج|3|185|9|19|8|
+شیر برنج|4|130|3.5|21|3.5|
+فرنی|4|140|3.5|22|4.5|
+شله‌زرد|4|155|1.5|34|1.5|
+حلیم (گندم و گوشت)|5|160|8|18|6|با شکر و کره
+آش رشته|6|85|4|11|2.5|
+آش جو|6|80|4|12|1.8|
+آش دوغ|6|65|3|8|2.5|
+آش شله‌قلمکار|6|95|4.5|13|3|
+سوپ جو|6|60|3|8|1.5|
+سوپ مرغ و سبزیجات|6|40|3|4.5|1|
+سوپ قارچ خامه‌ای|6|75|1.5|6|5|
+عدسی|6|100|6|14|2.5|
+آبگوشت (دیزی)|6|115|8|9|5|گوشت، نخود، لوبیا و سیب‌زمینی
+آبگوشت بزباش|6|130|9|8|7|
+ماست و خیار|6|55|3|5|2.5|
+قورمه‌سبزی|7|120|8|6|7|خورشت بدون برنج
+قیمه (لپه و گوشت)|7|120|8|7|7|بدون سیب‌زمینی سرخ‌شده
+قیمه بادمجان|7|130|8|7|8|
+فسنجان|7|215|10|10|15|چربی بالا به‌خاطر گردو
+خورش کرفس|7|90|7|4|5|
+خورش بامیه|7|95|7|5|5.5|
+خورش بادمجان|7|110|7|5|7|
+خورش کدو|7|95|6|5|6|
+خورش آلو اسفناج|7|105|7|8|5|
+خورش به|7|125|8|12|5|
+خورش ریواس|7|90|6|6|4.5|
+خورش آلو مسما با مرغ|7|135|9|9|7|
+خورش هویج|7|105|6|9|5|
+خورش لوبیا سبز|7|100|7|6|5.5|
+کوکو سبزی|8|160|9|6|11|
+کوکو سیب‌زمینی|8|195|6|18|11|
+کوکو بادمجان|8|150|5|8|11|
+میرزا قاسمی|8|135|5|8|9|
+کشک بادمجان|8|135|4|7|10|
+حلیم بادمجان|8|120|5|7|8|
+بورانی اسفناج|8|65|4|5|3.5|
+بورانی بادمجان|8|70|3|7|3.5|
+دلمه برگ مو|8|140|4.5|18|5.5|
+دلمه فلفل دلمه‌ای|8|105|5.5|12|4|
+دلمه بادمجان|8|105|5|10|5|
+کتلت (گوشت و سیب‌زمینی)|8|210|12|14|12|سرخ‌شده؛ هر عدد ≈ ۴۰ تا ۶۰ گرم
+شامی|8|185|14|12|9|
+کوفته تبریزی|8|150|10|9|8|
+خوراک لوبیا (لوبیا چیتی با سس)|8|120|7|16|3|
+املت گوجه‌فرنگی|8|140|8|5|10|
+خاگینه|8|155|9|3|12|
+نیمرو (با روغن)|8|190|13|1|15|هر تخم‌مرغ نیمرو ≈ ۶۰ گرم
+پیراشکی (سرخ‌شده)|8|275|7|30|14|
+کله‌پاچه|8|180|18|0.5|12|
+سیرابی شیردان (پخته)|8|95|12|1|5|
+جگر گوسفند (کبابی)|9|165|25|2.5|6|
+دل و قلوه گوسفندی (پخته)|9|150|24|1|5.5|
+زبان گاو (پخته)|9|225|18|0|17|
+کباب کوبیده|9|245|18|2|18|هر سیخ ≈ ۸۰ تا ۱۰۰ گرم (پخته)
+کباب برگ|9|185|27|1|8|
+کباب بختیاری|9|205|26|1|11|
+جوجه‌کباب (سینه)|9|160|30|1|4|بدون پوست؛ پخته
+جوجه‌کباب (ران بدون استخوان)|9|195|26|1.5|9.5|پخته
+شیشلیک|9|215|26|0|12|
+چنجه|9|200|27|0.5|10|
+دنده بره (کبابی)|9|290|25|0|21|
+ماهیچه گوسفند (پخته)|9|215|29|0|11|
+ران گوسفند (خام)|9|190|20|0|12|خام
+گوشت گوسفند چرخ‌کرده (خام)|9|250|17|0|20|خام
+گوشت گاو چرخ‌کرده ۱۰٪ چربی (خام)|9|170|20|0|10|خام
+گوشت گاو چرخ‌کرده ۲۰٪ چربی (خام)|9|250|17|0|20|خام
+گوشت گاو بدون چربی (خام)|9|130|21|0|5|خام؛ فیله/ران
+فیله گاو (پخته/کبابی)|9|190|28|0|8.5|
+استیک راسته (پخته)|9|230|26|0|14|
+گوشت گوساله (خام)|9|110|20|0|3|خام
+گوشت شتر (خام)|9|125|20|0|5|خام
+سینه مرغ (خام، بدون پوست)|10|115|22.5|0|2.6|خام
+سینه مرغ (پخته، بدون پوست)|10|165|31|0|3.6|پخته
+ران مرغ بدون پوست (خام)|10|120|19|0|5|خام
+ران مرغ بدون پوست (پخته)|10|190|26|0|9.5|پخته
+ران مرغ با پوست (پخته)|10|230|24|0|15|پخته
+بال مرغ با پوست (پخته)|10|280|27|0|19|پخته
+مرغ کامل بدون پوست (پخته)|10|170|27|0|7|پخته
+سینه بوقلمون (پخته)|10|135|30|0|1.5|
+جگر مرغ (پخته)|10|165|25|1|6.5|
+سنگدان مرغ (پخته)|10|135|27|0|3|
+مرغ سوخاری|10|290|20|12|18|سرخ‌شده با پوشش آرد
+ناگت مرغ|10|295|15|18|18|
+ماهی قزل‌آلا (خام)|11|140|20|0|6.5|خام
+ماهی قزل‌آلا (پخته)|11|185|26|0|9|پخته
+سالمون پرورشی (خام)|11|205|20|0|13.5|خام
+سالمون (پخته)|11|200|22|0|12|پخته
+ماهی سفید دریای خزر (خام)|11|100|19|0|2.5|خام
+ماهی سفید دریای خزر (پخته)|11|135|24|0|4|پخته
+ماهی هوور (خام)|11|105|22|0|2|خام
+ماهی تیلاپیا (پخته)|11|130|26|0|2.7|
+ماهی سرخ‌شده با آرد|11|225|21|6|13|
+میگو (خام)|11|85|20|0.2|0.3|خام
+میگو (پخته)|11|100|24|0.2|0.3|
+تن ماهی کنسروی در آب|11|110|25|0|1|آبکش‌شده
+تن ماهی کنسروی در روغن|11|190|24|0|10|آبکش‌شده
+ساردین کنسروی در روغن|11|205|25|0|11.5|
+خاویار|11|265|25|4|16.5|
+تخم‌مرغ کامل (خام)|12|143|12.6|0.7|9.5|هر عدد بزرگ ≈ ۵۰ گرم
+تخم‌مرغ آب‌پز|12|155|13|1.1|11|هر عدد ≈ ۵۰ گرم
+سفیده تخم‌مرغ|12|52|11|0.7|0.2|هر عدد ≈ ۳۳ گرم
+زرده تخم‌مرغ|12|322|16|3.6|27|هر عدد ≈ ۱۷ گرم
+تخم‌بلدرچین|12|158|13|0.4|11|هر عدد ≈ ۹ گرم
+شیر کامل|13|61|3.2|4.8|3.3|۱۰۰ میلی‌لیتر؛ هر لیوان ≈ ۲۰۰ میلی‌لیتر
+شیر نیم‌چرب (۲٪)|13|50|3.4|4.8|2|۱۰۰ میلی‌لیتر
+شیر کم‌چرب (۱٪)|13|42|3.4|5|1|۱۰۰ میلی‌لیتر
+شیر بدون چربی|13|34|3.4|5|0.1|۱۰۰ میلی‌لیتر
+ماست کامل (پرچرب)|13|61|3.5|4.7|3.3|هر کاسه ≈ ۱۵۰ تا ۲۰۰ گرم
+ماست کم‌چرب|13|50|4|5.5|1.5|
+ماست یونانی بدون چربی|13|59|10|3.6|0.4|
+ماست یونانی ۲٪ چربی|13|75|10|4|2|
+ماست چکیده (کیسه‌ای)|13|110|7|5|7|
+ماست موسیر|13|70|3|8|3|
+دوغ ساده|13|25|1.7|2.5|1|۱۰۰ میلی‌لیتر؛ هر لیوان ≈ ۲۵۰ میلی‌لیتر
+کفیر|13|50|3.5|4.5|2|۱۰۰ میلی‌لیتر
+کشک مایع|13|90|5|7|4.5|
+پنیر لیقوان|13|280|18|2|22|
+پنیر سفید ایرانی (فتا)|13|265|14|4|21|هر لقمه ≈ ۳۰ گرم
+پنیر خامه‌ای|13|340|6|4|33|
+پنیر پیتزا (موتزارلا)|13|300|22|2.2|22|
+پنیر چدار / گودا|13|400|25|1.3|33|
+پنیر کوتیج|13|98|11|3.4|4.3|
+پنیر پارمزان|13|430|38|4|29|
+پنیر ورقه‌ای|13|300|20|3|23|هر ورق ≈ ۲۰ گرم
+پنیر کم‌چرب (لایت)|13|140|17|4|6|
+سرشیر|13|335|2|3|35|
+خامه (۳۰٪ چربی)|13|290|2.2|3|30|
+خامه صبحانه (۳۵٪ چربی)|13|345|2|3|36|
+کره|14|717|0.9|0.1|81|هر قاشق غذاخوری ≈ ۱۴ گرم
+بستنی وانیلی|13|207|3.5|24|11|
+بستنی سنتی (زعفرانی)|13|223|4|27|11|
+شیر کاکائو|13|84|3.3|11|3|۱۰۰ میلی‌لیتر
+عدس (خام)|15|350|25|60|1.1|خام
+عدس (پخته)|15|120|9|20|0.4|پخته
+لوبیا چیتی (خام)|15|343|21|62|1.2|خام
+لوبیا چیتی (پخته)|15|140|9|25|0.5|پخته
+لوبیا قرمز (پخته)|15|130|8.7|22.8|0.5|پخته
+لوبیا سفید (پخته)|15|143|9.7|25|0.5|پخته
+لوبیا چشم‌بلبلی (پخته)|15|119|7.7|21|0.5|پخته
+نخود (خام)|15|375|19|61|6|خام
+نخود (پخته)|15|167|8.9|27|2.6|پخته
+باقالی (پخته)|15|115|8|20|0.4|پخته
+ماش (پخته)|15|105|7|19|0.4|پخته
+لپه (پخته)|15|121|8.3|21|0.4|پخته
+سویا (پخته)|15|175|17|10|9|پخته
+حمص (هوموس)|15|175|8|14|10|
+نخودچی (بوداده)|16|366|20|58|6|
+خیار|17|15|0.7|3.6|0.1|هر عدد متوسط ≈ ۱۰۰ گرم
+گوجه‌فرنگی|17|18|0.9|3.9|0.2|هر عدد متوسط ≈ ۱۲۰ گرم
+هویج (خام)|17|41|0.9|10|0.2|هر عدد ≈ ۶۰ گرم
+کاهو|17|15|1.4|2.9|0.2|
+کلم سفید|17|25|1.3|5.8|0.1|
+کلم قرمز|17|31|1.4|7.4|0.2|
+بروکلی|17|34|2.8|7|0.4|
+گل‌کلم|17|25|1.9|5|0.3|
+اسفناج|17|23|2.9|3.6|0.4|
+پیاز|17|40|1.1|9.3|0.1|هر عدد متوسط ≈ ۱۱۰ گرم
+پیاز داغ|17|320|2|24|24|سرخ‌شده با روغن
+سیر|17|149|6.4|33|0.5|هر حبه ≈ ۳ گرم
+فلفل دلمه‌ای|17|31|1|6|0.3|
+بادمجان (خام)|17|25|1|6|0.2|
+کدو سبز|17|17|1.2|3.1|0.3|
+کدو حلوایی|17|26|1|6.5|0.1|
+قارچ|17|22|3.1|3.3|0.3|
+ذرت شیرین (پخته)|17|96|3.4|21|1.5|
+نخود فرنگی|17|81|5.4|14|0.4|
+لوبیا سبز|17|31|1.8|7|0.2|
+کرفس|17|14|0.7|3|0.2|
+تربچه / ترب|17|16|0.7|3.4|0.1|
+چغندر (پخته)|17|44|1.7|10|0.2|
+شلغم|17|28|0.9|6.4|0.1|
+بامیه|17|33|1.9|7|0.2|
+ریواس|17|21|0.9|4.5|0.2|
+سیب‌زمینی (خام)|17|77|2|17|0.1|هر عدد متوسط ≈ ۱۵۰ گرم
+سیب‌زمینی آب‌پز|17|87|1.9|20|0.1|
+سیب‌زمینی تنوری|17|93|2.5|21|0.1|
+سیب‌زمینی سرخ‌کرده|18|313|3.4|41|15|
+چیپس سیب‌زمینی|19|535|7|53|35|
+سیب‌زمینی شیرین (پخته)|17|90|2|21|0.2|
+سبزی خوردن (مخلوط)|17|30|3|4|0.5|
+جعفری|17|36|3|6.3|0.8|
+گشنیز|17|23|2.1|3.7|0.5|
+شوید|17|43|3.5|7|1.1|
+نعناع|17|44|3.3|8|0.7|
+ریحان|17|23|3.2|2.7|0.6|
+تره / پیازچه|17|32|1.8|7.3|0.2|
+آووکادو|17|160|2|8.5|15|
+زیتون سبز|17|145|1|4|15|
+زیتون سیاه|17|115|0.8|6|11|
+خیارشور|17|12|0.5|2.3|0.2|
+ترشی مخلوط (لیته)|17|20|1|4|0.2|
+سالاد شیرازی|17|45|1|5|2.5|با روغن زیتون و آبلیمو
+سالاد فصل (بدون سس)|17|20|1.2|3.5|0.3|
+سالاد الویه|17|250|8|12|19|
+سالاد کلم با سس|17|122|1.5|10|8.5|
+سیب|20|52|0.3|14|0.2|هر عدد متوسط ≈ ۱۸۰ گرم
+گلابی|20|57|0.4|15|0.1|
+موز|20|89|1.1|23|0.3|هر عدد متوسط (بدون پوست) ≈ ۱۰۰ گرم
+پرتقال|20|47|0.9|12|0.1|هر عدد متوسط ≈ ۱۳۰ گرم
+نارنگی|20|53|0.8|13|0.3|
+لیمو ترش|20|29|1.1|9|0.3|
+گریپ‌فروت|20|42|0.8|11|0.1|
+انگور|20|69|0.7|18|0.2|
+هندوانه|20|30|0.6|7.6|0.2|
+خربزه / طالبی / گرمک|20|34|0.8|8.2|0.2|
+هلو|20|39|0.9|10|0.3|
+شلیل|20|44|1|11|0.3|
+زردآلو|20|48|1.4|11|0.4|
+آلو|20|46|0.7|11|0.3|
+گوجه‌سبز|20|45|0.7|11|0.3|
+گیلاس|20|63|1.1|16|0.2|
+آلبالو|20|50|1|12|0.3|
+توت‌فرنگی|20|32|0.7|7.7|0.3|
+شاه‌توت (تازه)|20|43|1.4|10|0.4|
+بلوبری|20|57|0.7|14|0.3|
+انجیر تازه|20|74|0.8|19|0.3|
+انار (دانه)|20|83|1.7|19|1.2|
+خرمالو|20|70|0.6|19|0.2|
+کیوی|20|61|1.1|15|0.5|
+آناناس|20|50|0.5|13|0.1|
+انبه|20|60|0.8|15|0.4|
+پاپایا|20|43|0.5|11|0.3|
+به|20|57|0.4|15|0.1|
+نارگیل تازه|20|354|3.3|15|33|
+خرما (مضافتی)|21|282|2.5|75|0.4|هر عدد ≈ ۱۰ گرم
+کشمش|21|299|3.1|79|0.5|
+انجیر خشک|21|249|3.3|64|0.9|
+برگه زردآلو|21|241|3.4|63|0.5|
+برگه آلو|21|240|2.2|64|0.4|
+توت خشک|21|325|12|64|3|
+لواشک|21|300|1|72|0.5|
+عسل|21|304|0.3|82|0|هر قاشق غذاخوری ≈ ۲۱ گرم
+مربا|21|250|0.4|65|0.1|
+شیره انگور|21|290|0.5|72|0.1|
+شیره خرما|21|290|1|72|0.2|
+شکر / قند / نبات|21|387|0|100|0|هر حبه قند ≈ ۴ گرم
+بادام|16|579|21|22|50|۱۰ عدد ≈ ۱۲ گرم
+گردو|16|654|15|14|65|هر مغز ≈ ۵ گرم
+پسته|16|560|20|28|45|
+فندق|16|628|15|17|61|
+بادام‌زمینی|16|567|26|16|49|
+بادام هندی|16|553|18|30|44|
+تخمه آفتابگردان|16|584|21|20|51|
+تخمه کدو|16|559|30|11|49|
+تخمه هندوانه|16|557|28|15|47|
+کنجد|16|573|18|23|50|
+تخم کتان|16|534|18|29|42|
+تخم چیا|16|486|17|42|31|
+نارگیل خشک (رنده‌شده)|16|660|7|24|65|
+آجیل مخلوط شور|16|600|20|18|52|
+کره بادام‌زمینی|16|588|25|20|50|هر قاشق غذاخوری ≈ ۱۶ گرم
+ارده|16|595|17|21|54|
+حلوا (آرد و شکر و روغن)|22|470|3|62|24|
+حلوا ارده|22|520|12|52|30|
+سوهان|22|485|8|60|24|
+گز|22|440|6|72|14|
+باقلوا|22|430|6|48|24|
+نان برنجی|22|460|6|60|22|
+نان نخودچی|22|450|8|60|20|
+کلوچه (خرمایی)|22|400|5|62|15|
+قطاب|22|380|5|48|19|
+زولبیا و بامیه|22|395|3|58|17|
+رشته خشکار|22|380|5|70|9|
+پشمک|22|390|1|80|7.5|
+پولکی|22|385|0.5|95|0|
+فالوده|22|110|1|26|0.2|
+شیرینی خامه‌ای|22|360|5|38|21|
+کیک ساده|22|360|5|50|16|
+کیک شکلاتی|22|390|5|52|18|
+کیک یزدی|22|340|5|48|14|
+کروسان|22|406|8|45|21|
+دونات|22|420|5|50|22|
+بیسکویت ساده|22|430|7|70|13|
+بیسکویت شکلاتی|22|480|6|65|22|
+بیسکویت دایجستیو|22|470|7|67|19|
+ویفر شکلاتی|22|520|5|65|27|
+کراکر|22|440|9|65|16|
+کوکی شکلات‌چیپسی|22|495|5|65|24|
+شکلات تلخ (۷۰٪)|22|598|8|46|43|
+شکلات شیری|22|535|7|59|30|
+پودر کاکائو|22|228|20|58|14|فیبر بالا
+شکلات صبحانه (نوتلا)|22|540|6|58|31|
+پاستیل و ژله‌ای|22|335|6|77|0.1|
+آب‌نبات|22|390|0|98|0|
+ژله دسر آماده|22|58|1.5|13|0|
+آب|23|0|0|0|0|۱۰۰ میلی‌لیتر
+چای (دم‌کرده، بدون شکر)|23|1|0|0.3|0|۱۰۰ میلی‌لیتر
+چای کرک (با شیر و شکر)|23|60|2|9|2|۱۰۰ میلی‌لیتر
+قهوه (بدون شکر)|23|1|0.1|0|0|۱۰۰ میلی‌لیتر
+نسکافه ۳ در ۱ (پودر)|23|420|3|75|12|۱۰۰ گرم پودر؛ هر ساشه ≈ ۱۸ گرم
+لاته (با شیر کامل)|23|50|2.8|4.2|2.7|۱۰۰ میلی‌لیتر
+کاپوچینو (با شیر کامل)|23|45|2.5|4|2.5|۱۰۰ میلی‌لیتر
+نوشابه کولا|23|42|0|10.6|0|۱۰۰ میلی‌لیتر؛ قوطی ≈ ۳۳۰ میلی‌لیتر
+نوشابه رژیمی|23|0|0|0|0|۱۰۰ میلی‌لیتر
+نوشابه میوه‌ای گازدار|23|45|0|11|0|۱۰۰ میلی‌لیتر
+ماءالشعیر|23|30|0.3|7|0|۱۰۰ میلی‌لیتر
+آب پرتقال طبیعی|23|45|0.7|10.4|0.2|۱۰۰ میلی‌لیتر
+آب سیب|23|46|0.1|11|0.1|۱۰۰ میلی‌لیتر
+آب انار|23|54|0.2|13|0.3|۱۰۰ میلی‌لیتر
+آب هویج|23|40|1|9|0.2|۱۰۰ میلی‌لیتر
+آب انگور|23|60|0.4|15|0.1|۱۰۰ میلی‌لیتر
+سکنجبین|23|70|0|18|0|۱۰۰ میلی‌لیتر
+شربت آبلیمو (شیرین)|23|65|0|16|0|۱۰۰ میلی‌لیتر
+شربت خاکشیر|23|45|0.5|11|0.3|۱۰۰ میلی‌لیتر
+نوشیدنی انرژی‌زا|23|45|0|11|0|۱۰۰ میلی‌لیتر
+نوشیدنی ورزشی|23|25|0|6|0|۱۰۰ میلی‌لیتر
+آب نارگیل|23|19|0.7|3.7|0.2|۱۰۰ میلی‌لیتر
+شیر سویا (ساده)|23|33|2.9|1.7|1.8|۱۰۰ میلی‌لیتر
+شیر بادام (بدون شکر)|23|15|0.6|0.3|1.2|۱۰۰ میلی‌لیتر
+شیر جو دوسر|23|45|1|6.5|1.5|۱۰۰ میلی‌لیتر
+مایونز|24|680|1|1|75|هر قاشق غذاخوری ≈ ۱۵ گرم
+مایونز کم‌چرب|24|280|1|12|26|
+کچاپ|24|100|1|25|0.2|
+خردل|24|70|4|6|4|
+سس سزار|24|340|2|4|35|
+سس هزارجزیره|24|390|1|16|36|
+سس باربکیو|24|170|1|40|0.5|
+سس سیر (مایونزی)|24|240|1.5|5|24|
+سس تارتار|24|250|1|8|24|
+سس سویا|24|55|8|5|0.6|
+سس فلفل تند (هات‌سس)|24|12|0.5|2|0.1|
+سس گوجه ایتالیایی|24|55|1.5|10|1|
+سس آلفردو|24|185|3|6|17|
+سس قارچ خامه‌ای|24|100|2|5|8|
+سس پستو|24|460|5|5|47|
+رب گوجه‌فرنگی|24|85|4|18|0.5|هر قاشق غذاخوری ≈ ۱۵ گرم
+رب انار|24|250|1|62|0.5|
+آبغوره|24|20|0.2|5|0|
+آبلیمو|24|22|0.4|7|0.2|
+سرکه|24|20|0|0.9|0|
+سرکه بالزامیک|24|88|0.5|17|0|
+زردچوبه|24|312|9.7|67|3.3|مصرف معمولاً کم‌مقدار
+دارچین|24|247|4|81|1.2|فیبر بالا
+فلفل سیاه|24|251|10|64|3.3|
+زعفران|24|310|11|65|6|مصرف معمولاً کم‌مقدار
+پودر سیر|24|331|17|73|0.7|
+نمک|24|0|0|0|0|
+روغن زیتون|14|884|0|0|100|هر قاشق غذاخوری ≈ ۱۳ گرم
+روغن مایع (آفتابگردان/کانولا/ذرت)|14|884|0|0|100|هر قاشق غذاخوری ≈ ۱۳ گرم
+روغن کنجد|14|884|0|0|100|
+روغن نارگیل|14|862|0|0|100|
+روغن حیوانی (کره مایع/گی)|14|876|0.3|0|99|
+مارگارین|14|717|0.2|0.7|80|
+پیتزا پپرونی|18|270|12|30|12|هر برش ≈ ۱۱۰ گرم
+پیتزا مارگاریتا|18|250|11|30|9.5|هر برش ≈ ۱۱۰ گرم
+همبرگر (ساندویچ کامل)|18|250|13|24|11|
+چیزبرگر|18|270|14|25|13|
+ساندویچ مرغ سوخاری|18|250|12|25|11|
+ساندویچ کوکو|18|220|8|25|10|
+فلافل|18|335|13|32|18|هر عدد ≈ ۲۰ گرم
+شاورما مرغ (گوشت)|18|190|18|5|11|
+دونر کباب (گوشت)|18|225|20|2|15|
+اسپاگتی بولونز|18|160|8|21|5|
+لازانیا|18|165|9|15|8|
+پاستا آلفردو|18|190|6|21|9|
+سوسیس آلمانی (گوشتی)|18|285|12|3|25|هر عدد ≈ ۵۰ گرم
+سوسیس مرغ|18|190|12|6|13|هر عدد ≈ ۵۰ گرم
+کالباس ۹۰٪ گوشت|18|220|14|5|16|هر برش ≈ ۲۰ گرم
+کالباس مرغ|18|165|12|6|10|هر برش ≈ ۲۰ گرم
+ژامبون مرغ|18|105|15|2|4|
+ژامبون گوشت|18|130|17|2|6|
+پپرونی|18|494|23|1.2|44|
+نودل فوری (خشک)|18|450|10|62|19|
+کنسرو لوبیا با سس|18|90|5|16|0.5|
+کنسرو ذرت|18|85|2.5|17|1|
+کنسرو نخود|18|115|6|18|2|
+پفک|19|522|3|60|30|
+پاپ‌کورن (با روغن و نمک)|19|520|9|56|29|
+پروتئین وی (کنسانتره)|25|394|78|7|6|هر اسکوپ ≈ ۳۰ گرم؛ مارک‌ها متفاوت‌اند
+پروتئین وی (ایزوله)|25|377|90|2|1|هر اسکوپ ≈ ۳۰ گرم؛ مارک‌ها متفاوت‌اند
+کازئین|25|367|80|5|3|
+مس گینر|25|379|20|68|3|
+نوار پروتئین|25|370|30|35|12|هر عدد ≈ ۶۰ گرم
+توفو|25|80|8|1.9|4.8|
+تمپه|25|195|19|9|11|
+گوشت سویا (خشک)|25|329|50|30|1|قبل از خیساندن
+سیتان|25|374|75|14|2|
+ژلاتین (پودر)|25|340|85|0|0|
+`.trim();
+
+      const UNIT_META = {
+        'تخم‌مرغ کامل (خام)': { label: 'عدد', weight: 50, min: 1, max: 15, step: 1, defaultCount: 2 },
+        'تخم‌مرغ آب‌پز': { label: 'عدد', weight: 50, min: 1, max: 15, step: 1, defaultCount: 2 },
+        'نیمرو (با روغن)': { label: 'عدد', weight: 60, min: 1, max: 10, step: 1, defaultCount: 2 },
+        'سفیده تخم‌مرغ': { label: 'عدد', weight: 33, min: 1, max: 20, step: 1, defaultCount: 4 },
+        'زرده تخم‌مرغ': { label: 'عدد', weight: 17, min: 1, max: 10, step: 1, defaultCount: 2 },
+        'تخم‌بلدرچین': { label: 'عدد', weight: 9, min: 1, max: 30, step: 1, defaultCount: 5 },
+        'موز': { label: 'عدد', weight: 100, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'سیب': { label: 'عدد', weight: 180, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'گلابی': { label: 'عدد', weight: 160, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'پرتقال': { label: 'عدد', weight: 130, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'نارنگی': { label: 'عدد', weight: 90, min: 0.5, max: 8, step: 0.5, defaultCount: 2 },
+        'کیوی': { label: 'عدد', weight: 75, min: 1, max: 8, step: 1, defaultCount: 2 },
+        'خیار': { label: 'عدد', weight: 100, min: 0.5, max: 10, step: 0.5, defaultCount: 1 },
+        'گوجه‌فرنگی': { label: 'عدد', weight: 120, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'هویج (خام)': { label: 'عدد', weight: 60, min: 0.5, max: 10, step: 0.5, defaultCount: 1 },
+        'پیاز': { label: 'عدد', weight: 110, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'سیر': { label: 'حبه', weight: 3, min: 1, max: 12, step: 1, defaultCount: 1 },
+        'سیب‌زمینی (خام)': { label: 'عدد', weight: 150, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'نان تست سفید': { label: 'برش', weight: 30, min: 1, max: 12, step: 1, defaultCount: 2 },
+        'نان تست گندم کامل': { label: 'برش', weight: 30, min: 1, max: 12, step: 1, defaultCount: 2 },
+        'نان لواش': { label: 'برگ', weight: 60, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'نان تافتون': { label: 'عدد', weight: 120, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'نان بربری': { label: 'عدد', weight: 275, min: 0.25, max: 4, step: 0.25, defaultCount: 0.5 },
+        'نان سنگک': { label: 'عدد', weight: 350, min: 0.25, max: 4, step: 0.25, defaultCount: 0.5 },
+        'نان همبرگر': { label: 'عدد', weight: 60, min: 1, max: 6, step: 1, defaultCount: 1 },
+        'کباب کوبیده': { label: 'سیخ', weight: 90, min: 0.5, max: 8, step: 0.5, defaultCount: 2 },
+        'کتلت (گوشت و سیب‌زمینی)': { label: 'عدد', weight: 50, min: 1, max: 12, step: 1, defaultCount: 2 },
+        'فلافل': { label: 'عدد', weight: 20, min: 1, max: 20, step: 1, defaultCount: 5 },
+        'سوسیس آلمانی (گوشتی)': { label: 'عدد', weight: 50, min: 1, max: 10, step: 1, defaultCount: 2 },
+        'سوسیس مرغ': { label: 'عدد', weight: 50, min: 1, max: 10, step: 1, defaultCount: 2 },
+        'کالباس ۹۰٪ گوشت': { label: 'برش', weight: 20, min: 1, max: 15, step: 1, defaultCount: 3 },
+        'کالباس مرغ': { label: 'برش', weight: 20, min: 1, max: 15, step: 1, defaultCount: 3 },
+        'پنیر ورقه‌ای': { label: 'ورق', weight: 20, min: 1, max: 10, step: 1, defaultCount: 1 },
+        'پنیر سفید ایرانی (فتا)': { label: 'لقمه', weight: 30, min: 0.5, max: 10, step: 0.5, defaultCount: 1 },
+        'پیتزا پپرونی': { label: 'برش', weight: 110, min: 1, max: 8, step: 1, defaultCount: 2 },
+        'پیتزا مارگاریتا': { label: 'برش', weight: 110, min: 1, max: 8, step: 1, defaultCount: 2 },
+        'خرما (مضافتی)': { label: 'عدد', weight: 10, min: 1, max: 20, step: 1, defaultCount: 3 },
+        'شکر / قند / نبات': { label: 'حبه', weight: 4, min: 1, max: 20, step: 1, defaultCount: 2 },
+        'گردو': { label: 'مغز', weight: 5, min: 1, max: 20, step: 1, defaultCount: 4 },
+        'بادام': { label: '۱۰ عدد', weight: 12, min: 0.5, max: 10, step: 0.5, defaultCount: 1 },
+        'عسل': { label: 'قاشق', weight: 21, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'کره': { label: 'قاشق', weight: 14, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'کره بادام‌زمینی': { label: 'قاشق', weight: 16, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'روغن زیتون': { label: 'قاشق', weight: 13, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'روغن مایع (آفتابگردان/کانولا/ذرت)': { label: 'قاشق', weight: 13, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'مایونز': { label: 'قاشق', weight: 15, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'رب گوجه‌فرنگی': { label: 'قاشق', weight: 15, min: 0.5, max: 8, step: 0.5, defaultCount: 1 },
+        'پروتئین وی (کنسانتره)': { label: 'اسکوپ', weight: 30, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'پروتئین وی (ایزوله)': { label: 'اسکوپ', weight: 30, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'کازئین': { label: 'اسکوپ', weight: 30, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'مس گینر': { label: 'اسکوپ', weight: 30, min: 0.5, max: 8, step: 0.5, defaultCount: 2 },
+        'نوار پروتئین': { label: 'عدد', weight: 60, min: 0.5, max: 5, step: 0.5, defaultCount: 1 },
+        'نسکافه ۳ در ۱ (پودر)': { label: 'ساشه', weight: 18, min: 1, max: 6, step: 1, defaultCount: 1 },
+        'شیر کامل': { label: 'لیوان', weight: 200, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'دوغ ساده': { label: 'لیوان', weight: 250, min: 0.5, max: 6, step: 0.5, defaultCount: 1 },
+        'نوشابه کولا': { label: 'قوطی', weight: 330, min: 0.5, max: 5, step: 0.5, defaultCount: 1 },
+        'چلو (برنج آبکش با کره)': { label: 'پرس', weight: 275, min: 0.5, max: 5, step: 0.5, defaultCount: 1 },
+        'ماست کامل (پرچرب)': { label: 'کاسه', weight: 175, min: 0.5, max: 5, step: 0.5, defaultCount: 1 },
+      };
+
+      const FOOD_DB = RAW_FOODS.split('\n')
+        .map(l => l.trim())
+        .filter(Boolean)
+        .map((line, idx) => {
+          const parts = line.split('|');
+          const name = parts[0] || '';
+          const catId = Number(parts[1]) || 1;
+          const kcal = Number(parts[2]) || 0;
+          const p = Number(parts[3]) || 0;
+          const c = Number(parts[4]) || 0;
+          const f = Number(parts[5]) || 0;
+          const note = parts[6] || '';
+          const isLiquid = catId === 23 || note.includes('میلی‌لیتر');
+          return {
+            id: `f_${idx}`,
+            name,
+            catId,
+            catName: CATEGORIES[catId] || 'سایر',
+            kcal, p, c, f, note,
+            unitLabel: isLiquid ? 'میلی‌لیتر' : 'گرم',
+            defaultAmt: isLiquid ? 200 : (catId === 14 || catId === 24 || catId === 25 ? 30 : 100),
+            min: 5,
+            max: isLiquid ? 1000 : 800,
+            step: 5,
+            unitMeta: UNIT_META[name] || null,
+          };
+        });
+
+      const DEFAULT_GOALS = { kcal: 2500, p: 160, c: 280, f: 75 };
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // نادیده گرفتن خطای حافظه
+        }
+      }
+
+      let goals = loadJSON(STORAGE_KEY_GOALS, DEFAULT_GOALS);
+      let loggedMeals = loadJSON(STORAGE_KEY_MEALS, []);
+      if (!Array.isArray(loggedMeals)) loggedMeals = [];
+      let activeCatId = 0;
+      let searchQuery = '';
+      let tray = {};
+      let goalsExpanded = false;
+
+      const trGoalsBody = document.getElementById('trGoalsBody');
+      const trToggleGoalsBtn = document.getElementById('trToggleGoalsBtn');
+      const trGoalSummaryMini = document.getElementById('trGoalSummaryMini');
+      const trGoalKcalInput = document.getElementById('trGoalKcal');
+      const trGoalProteinInput = document.getElementById('trGoalProtein');
+      const trGoalCarbsInput = document.getElementById('trGoalCarbs');
+      const trGoalFatInput = document.getElementById('trGoalFat');
+      const trSaveGoalsBtn = document.getElementById('trSaveGoalsBtn');
+      const trDashboardCardsEl = document.getElementById('trDashboardCards');
+      const trCategoryPillsEl = document.getElementById('trCategoryPills');
+      const trSearchInput = document.getElementById('trSearchInput');
+      const trFoodListEl = document.getElementById('trFoodList');
+      const trFoodCountBadge = document.getElementById('trFoodCountBadge');
+      const trTrayItemsEl = document.getElementById('trTrayItems');
+      const trTrayCountBadge = document.getElementById('trTrayCountBadge');
+      const trTrayKcalEl = document.getElementById('trTrayKcal');
+      const trTrayProteinEl = document.getElementById('trTrayProtein');
+      const trTrayCarbsEl = document.getElementById('trTrayCarbs');
+      const trTrayFatEl = document.getElementById('trTrayFat');
+      const trAddMealBtn = document.getElementById('trAddMealBtn');
+      const trMealLabelSelect = document.getElementById('trMealLabelSelect');
+      const trMealCustomName = document.getElementById('trMealCustomName');
+      const trLoggedMealsListEl = document.getElementById('trLoggedMealsList');
+      const trLoggedMealsCountEl = document.getElementById('trLoggedMealsCount');
+      const trNewDayModal = document.getElementById('trNewDayModal');
+      const trNewDayBtn = document.getElementById('trNewDayBtn');
+      const trConfirmNewDayBtn = document.getElementById('trConfirmNewDayBtn');
+      const trCancelNewDayBtn = document.getElementById('trCancelNewDayBtn');
+      const trCopySummaryBtn = document.getElementById('trCopySummaryBtn');
+      const trManualEntryForm = document.getElementById('trManualEntryForm');
+      const trManualNameInput = document.getElementById('trManualName');
+      const trManualKcalInput = document.getElementById('trManualKcal');
+      const trManualProteinInput = document.getElementById('trManualProtein');
+      const trManualCarbsInput = document.getElementById('trManualCarbs');
+      const trManualFatInput = document.getElementById('trManualFat');
+
+      function calcItemMacros(food, amount) {
+        const factor = amount / 100;
+        return {
+          kcal: Math.round(food.kcal * factor),
+          p: Number((food.p * factor).toFixed(1)),
+          c: Number((food.c * factor).toFixed(1)),
+          f: Number((food.f * factor).toFixed(1)),
+        };
+      }
+      function getTrayItemGrams(food, entry) {
+        if (!entry) return food.defaultAmt;
+        if (entry.mode === 'unit' && food.unitMeta) {
+          return Number((entry.count * food.unitMeta.weight).toFixed(1));
+        }
+        return entry.grams;
+      }
+
+      function renderGoalsUI() {
+        trGoalKcalInput.value = goals.kcal;
+        trGoalProteinInput.value = goals.p;
+        trGoalCarbsInput.value = goals.c;
+        trGoalFatInput.value = goals.f;
+        trGoalSummaryMini.textContent = `${goals.kcal} kcal • ${goals.p}g P • ${goals.c}g C • ${goals.f}g F`;
+        trGoalsBody.classList.toggle('hidden', !goalsExpanded);
+        trToggleGoalsBtn.textContent = goalsExpanded ? 'بستن تنظیمات' : 'ویرایش هدف';
+      }
+      trToggleGoalsBtn.addEventListener('click', () => {
+        goalsExpanded = !goalsExpanded;
+        renderGoalsUI();
+      });
+      document.querySelectorAll('.tr-goal-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          trGoalKcalInput.value = btn.dataset.kcal;
+          trGoalProteinInput.value = btn.dataset.p;
+          trGoalCarbsInput.value = btn.dataset.c;
+          trGoalFatInput.value = btn.dataset.f;
+          document.querySelectorAll('.tr-goal-preset').forEach(b => {
+            b.className = 'tr-goal-preset px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 bg-slate-950/70 text-slate-300 hover:border-emerald-500/40 transition cursor-pointer';
+          });
+          btn.className = 'tr-goal-preset px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer';
+        });
+      });
+      trSaveGoalsBtn.addEventListener('click', () => {
+        const kcal = Math.max(500, Number(trGoalKcalInput.value) || DEFAULT_GOALS.kcal);
+        const p = Math.max(10, Number(trGoalProteinInput.value) || DEFAULT_GOALS.p);
+        const c = Math.max(0, Number(trGoalCarbsInput.value) || 0);
+        const f = Math.max(5, Number(trGoalFatInput.value) || DEFAULT_GOALS.f);
+        goals = { kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), f: Math.round(f) };
+        saveJSON(STORAGE_KEY_GOALS, goals);
+        goalsExpanded = false;
+        renderGoalsUI();
+        renderDashboard();
+        showToast('هدف روزانه ذخیره شد.');
+      });
+
+      function getConsumedTotals() {
+        return loggedMeals.reduce(
+          (acc, meal) => {
+            const t = meal && meal.totals ? meal.totals : { kcal: 0, p: 0, c: 0, f: 0 };
+            acc.kcal += Number(t.kcal) || 0;
+            acc.p += Number(t.p) || 0;
+            acc.c += Number(t.c) || 0;
+            acc.f += Number(t.f) || 0;
+            return acc;
+          },
+          { kcal: 0, p: 0, c: 0, f: 0 }
+        );
+      }
+
+      function renderDashboard() {
+        const consumed = getConsumedTotals();
+        const cards = [
+          { label: 'کالری', unit: 'kcal', goal: goals.kcal, used: Math.round(consumed.kcal), accent: 'emerald' },
+          { label: 'پروتئین', unit: 'g', goal: goals.p, used: Number(consumed.p.toFixed(1)), accent: 'emerald' },
+          { label: 'کربوهیدرات', unit: 'g', goal: goals.c, used: Number(consumed.c.toFixed(1)), accent: 'sky' },
+          { label: 'چربی', unit: 'g', goal: goals.f, used: Number(consumed.f.toFixed(1)), accent: 'amber' },
+        ];
+        trDashboardCardsEl.innerHTML = cards.map(item => {
+          const rem = Number((item.goal - item.used).toFixed(1));
+          const isOver = rem < 0;
+          const pct = item.goal > 0 ? Math.min(100, Math.round((item.used / item.goal) * 100)) : 0;
+          const barColor = isOver
+            ? 'bg-rose-500'
+            : item.accent === 'sky' ? 'bg-sky-400' : item.accent === 'amber' ? 'bg-amber-400' : 'bg-emerald-500';
+          return `
+            <div class="bg-[#0f172a] border ${isOver ? 'border-rose-500/60' : 'border-slate-800'} rounded-2xl p-4 shadow-lg space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-white">${item.label}</span>
+                <span class="text-[11px] font-bold text-slate-400" dir="ltr">${item.used} / ${item.goal} ${item.unit}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden" dir="ltr">
+                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-0.5">
+                <span class="text-slate-400">${isOver ? 'اضافه مصرف:' : 'باقیمانده:'}</span>
+                <span class="font-black ${isOver ? 'text-rose-400' : 'text-emerald-400'}" dir="ltr">${Math.abs(rem)} ${item.unit}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCategoryPills() {
+        const keys = Object.keys(CATEGORIES).map(Number).sort((a, b) => a - b);
+        trCategoryPillsEl.innerHTML = keys.map(id => {
+          const isActive = id === activeCatId;
+          return `
+            <button type="button" data-tr-cat="${id}"
+              class="tr-cat-pill shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                isActive ? 'bg-emerald-500 text-slate-950 border-emerald-500' : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600'
+              }">${CATEGORIES[id]}</button>
+          `;
+        }).join('');
+      }
+      trCategoryPillsEl.addEventListener('click', (e) => {
+        const pill = e.target.closest('.tr-cat-pill');
+        if (!pill) return;
+        activeCatId = Number(pill.dataset.trCat);
+        renderCategoryPills();
+        renderFoodList();
+      });
+      trSearchInput.addEventListener('input', () => {
+        searchQuery = trSearchInput.value.trim().toLowerCase();
+        renderFoodList();
+      });
+
+      function renderFoodList() {
+        const filtered = FOOD_DB.filter(food => {
+          if (activeCatId !== 0 && food.catId !== activeCatId) return false;
+          if (!searchQuery) return true;
+          return (
+            food.name.toLowerCase().includes(searchQuery) ||
+            food.catName.toLowerCase().includes(searchQuery) ||
+            food.note.toLowerCase().includes(searchQuery)
+          );
+        });
+        trFoodCountBadge.textContent = `${filtered.length} مورد`;
+        if (filtered.length === 0) {
+          trFoodListEl.innerHTML = `<div class="sm:col-span-2 bg-slate-950/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">موردی با این جست‌وجو پیدا نشد.</div>`;
+          return;
+        }
+        trFoodListEl.innerHTML = filtered.map(food => {
+          const isSelected = Object.prototype.hasOwnProperty.call(tray, food.id);
+          const unitBadge = food.unitMeta
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">${food.unitMeta.label}</span>`
+            : '';
+          return `
+            <button type="button" data-tr-food="${food.id}"
+              class="tr-food-card text-right rounded-2xl p-4 border transition cursor-pointer flex flex-col justify-between gap-3 ${
+                isSelected ? 'bg-emerald-500/15 border-emerald-500 shadow-md shadow-emerald-500/10' : 'bg-slate-950/80 border-slate-800 hover:border-slate-600'
+              }">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0 space-y-1">
+                  <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(food.name)}</div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400">${escapeHtml(food.catName)}</span>
+                    ${unitBadge}
+                  </div>
+                </div>
+                <span class="shrink-0 w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black ${
+                  isSelected ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'
+                }">${isSelected ? '✓' : '+'}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-bold pt-2.5 border-t border-slate-800/80" dir="ltr">
+                <span class="text-slate-200">${food.kcal} kcal</span>
+                <span class="text-emerald-400">${food.p}P</span>
+                <span class="text-sky-300">${food.c}C</span>
+                <span class="text-amber-300">${food.f}F</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      trFoodListEl.addEventListener('click', (e) => {
+        const card = e.target.closest('.tr-food-card');
+        if (!card) return;
+        const id = card.dataset.trFood;
+        const food = FOOD_DB.find(f => f.id === id);
+        if (!food) return;
+        if (Object.prototype.hasOwnProperty.call(tray, id)) {
+          delete tray[id];
+        } else if (food.unitMeta) {
+          const count = food.unitMeta.defaultCount;
+          tray[id] = { mode: 'unit', count, grams: Number((count * food.unitMeta.weight).toFixed(1)) };
+        } else {
+          tray[id] = { mode: 'gram', count: 1, grams: food.defaultAmt };
+        }
+        renderFoodList();
+        renderTray();
+      });
+
+      function updateTrayTotalsOnly() {
+        let tk = 0, tp = 0, tc = 0, tf = 0;
+        Object.keys(tray).forEach(id => {
+          const food = FOOD_DB.find(f => f.id === id);
+          if (!food) return;
+          const m = calcItemMacros(food, getTrayItemGrams(food, tray[id]));
+          tk += m.kcal; tp += m.p; tc += m.c; tf += m.f;
+        });
+        trTrayKcalEl.textContent = Math.round(tk);
+        trTrayProteinEl.textContent = `${Number(tp.toFixed(1))}g`;
+        trTrayCarbsEl.textContent = `${Number(tc.toFixed(1))}g`;
+        trTrayFatEl.textContent = `${Number(tf.toFixed(1))}g`;
+      }
+
+      function updateSingleTrayItemDOM(id, syncControls) {
+        const food = FOOD_DB.find(f => f.id === id);
+        const entry = tray[id];
+        if (!food || !entry) return;
+        const grams = getTrayItemGrams(food, entry);
+        const m = calcItemMacros(food, grams);
+        const macroEl = document.getElementById(`tr-tray-macro-${id}`);
+        if (macroEl) macroEl.innerHTML = `${m.kcal} kcal • <span class="text-emerald-400">${m.p}P</span> • <span class="text-sky-300">${m.c}C</span> • <span class="text-amber-300">${m.f}F</span>`;
+        const eqEl = document.getElementById(`tr-tray-eq-${id}`);
+        if (eqEl) eqEl.textContent = entry.mode === 'unit' && food.unitMeta ? `≈ ${grams} ${food.unitLabel}` : '';
+        if (syncControls && syncControls.input) {
+          const inp = document.getElementById(`tr-tray-input-${id}`);
+          if (inp) inp.value = entry.mode === 'unit' ? entry.count : entry.grams;
+        }
+        if (syncControls && syncControls.slider) {
+          const sld = document.getElementById(`tr-tray-slider-${id}`);
+          if (sld) sld.value = entry.mode === 'unit' ? entry.count : entry.grams;
+        }
+        updateTrayTotalsOnly();
+      }
+
+      function renderTray() {
+        const ids = Object.keys(tray);
+        trTrayCountBadge.textContent = `${ids.length} قلم`;
+        trAddMealBtn.disabled = ids.length === 0;
+        if (ids.length === 0) {
+          trTrayItemsEl.innerHTML = `<div class="bg-slate-950/60 border border-dashed border-slate-700 rounded-2xl p-6 text-center text-slate-400 text-xs leading-relaxed">هنوز غذایی انتخاب نشده است.<br />از لیست سمت راست یک یا چند غذا را لمس کنید.</div>`;
+          trTrayKcalEl.textContent = '0'; trTrayProteinEl.textContent = '0g'; trTrayCarbsEl.textContent = '0g'; trTrayFatEl.textContent = '0g';
+          return;
+        }
+        trTrayItemsEl.innerHTML = ids.map(id => {
+          const food = FOOD_DB.find(f => f.id === id);
+          if (!food) return '';
+          const entry = tray[id];
+          const isUnit = entry.mode === 'unit' && Boolean(food.unitMeta);
+          const grams = getTrayItemGrams(food, entry);
+          const m = calcItemMacros(food, grams);
+          const curVal = isUnit ? entry.count : entry.grams;
+          const minVal = isUnit ? food.unitMeta.min : food.min;
+          const maxVal = isUnit ? food.unitMeta.max : food.max;
+          const stepVal = isUnit ? food.unitMeta.step : food.step;
+          const labelText = isUnit ? food.unitMeta.label : food.unitLabel;
+          const toggleHtml = food.unitMeta ? `
+            <div class="inline-flex bg-[#0f172a] border border-slate-700 rounded-xl p-1 text-[10px] font-bold shrink-0 gap-1">
+              <button type="button" data-tr-mode-id="${id}" data-tr-mode="unit" class="tr-mode-btn px-2.5 py-1 rounded-lg transition cursor-pointer ${isUnit ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${food.unitMeta.label}</button>
+              <button type="button" data-tr-mode-id="${id}" data-tr-mode="gram" class="tr-mode-btn px-2.5 py-1 rounded-lg transition cursor-pointer ${!isUnit ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">${food.unitLabel}</button>
+            </div>` : '';
+          return `
+            <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0 space-y-1">
+                  <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHtml(food.name)}</div>
+                  <div id="tr-tray-macro-${id}" class="text-[11px] text-slate-400" dir="ltr">${m.kcal} kcal • <span class="text-emerald-400">${m.p}P</span> • <span class="text-sky-300">${m.c}C</span> • <span class="text-amber-300">${m.f}F</span></div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${toggleHtml}
+                  <button type="button" data-tr-rem="${id}" class="tr-rem-btn text-slate-500 hover:text-rose-400 p-1.5 rounded-xl transition cursor-pointer" aria-label="حذف">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="flex flex-wrap sm:flex-nowrap items-center gap-3">
+                <div class="inline-flex items-center bg-[#0f172a] border border-slate-700 rounded-xl overflow-hidden shrink-0">
+                  <button type="button" data-tr-step="${id}" data-tr-dir="-1" class="tr-step-btn w-9 h-10 flex items-center justify-center text-slate-300 hover:bg-slate-800 font-black text-base transition cursor-pointer">−</button>
+                  <input type="number" id="tr-tray-input-${id}" data-tr-inp="${id}" min="${minVal}" max="${maxVal}" step="any" value="${curVal}" dir="ltr" class="tr-amt-inp w-14 bg-transparent py-2 text-xs font-extrabold text-white text-center focus:outline-none" />
+                  <button type="button" data-tr-step="${id}" data-tr-dir="1" class="tr-step-btn w-9 h-10 flex items-center justify-center text-emerald-400 hover:bg-slate-800 font-black text-base transition cursor-pointer">+</button>
+                </div>
+                <div class="flex flex-col shrink-0 leading-tight min-w-[54px]">
+                  <span class="text-xs font-bold text-slate-300">${labelText}</span>
+                  <span id="tr-tray-eq-${id}" class="text-[10px] text-slate-500 mt-0.5">${isUnit ? `≈ ${grams} ${food.unitLabel}` : ''}</span>
+                </div>
+                <input type="range" id="tr-tray-slider-${id}" data-tr-sld="${id}" dir="ltr" min="${minVal}" max="${maxVal}" step="${stepVal}" value="${curVal}" class="tr-amt-sld flex-1 min-w-[100px]" />
+              </div>
+            </div>
+          `;
+        }).join('');
+        updateTrayTotalsOnly();
+      }
+
+      trTrayItemsEl.addEventListener('click', (e) => {
+        const rem = e.target.closest('.tr-rem-btn');
+        if (rem) { delete tray[rem.dataset.trRem]; renderFoodList(); renderTray(); return; }
+        const mode = e.target.closest('.tr-mode-btn');
+        if (mode) {
+          const id = mode.dataset.trModeId; const newMode = mode.dataset.trMode;
+          const food = FOOD_DB.find(f => f.id === id); const entry = tray[id];
+          if (!food || !entry || !food.unitMeta || entry.mode === newMode) return;
+          if (newMode === 'unit') {
+            entry.mode = 'unit';
+            const rc = entry.grams / food.unitMeta.weight;
+            entry.count = Math.max(food.unitMeta.min, Number((Math.round(rc / food.unitMeta.step) * food.unitMeta.step).toFixed(2)) || food.unitMeta.min);
+            entry.grams = Number((entry.count * food.unitMeta.weight).toFixed(1));
+          } else {
+            entry.mode = 'gram';
+            entry.grams = Math.max(food.min, Math.round(entry.count * food.unitMeta.weight));
+          }
+          renderTray(); return;
+        }
+        const st = e.target.closest('.tr-step-btn');
+        if (st) {
+          const id = st.dataset.trStep; const dir = Number(st.dataset.trDir);
+          const food = FOOD_DB.find(f => f.id === id); const entry = tray[id];
+          if (!food || !entry) return;
+          if (entry.mode === 'unit' && food.unitMeta) {
+            entry.count = Math.min(food.unitMeta.max, Math.max(food.unitMeta.min, Number((entry.count + dir * food.unitMeta.step).toFixed(2))));
+            entry.grams = Number((entry.count * food.unitMeta.weight).toFixed(1));
+          } else {
+            entry.grams = Math.min(food.max, Math.max(food.min, Number((entry.grams + dir * food.step).toFixed(1))));
+          }
+          updateSingleTrayItemDOM(id, { input: true, slider: true });
+        }
+      });
+
+      trTrayItemsEl.addEventListener('input', (e) => {
+        const sld = e.target.closest('.tr-amt-sld');
+        const inp = e.target.closest('.tr-amt-inp');
+        if (sld) {
+          const id = sld.dataset.trSld; const food = FOOD_DB.find(f => f.id === id); const entry = tray[id];
+          if (!food || !entry) return;
+          const val = Number(sld.value);
+          if (entry.mode === 'unit' && food.unitMeta) { entry.count = val; entry.grams = Number((val * food.unitMeta.weight).toFixed(1)); }
+          else { entry.grams = val; }
+          updateSingleTrayItemDOM(id, { input: true, slider: false });
+        } else if (inp) {
+          const id = inp.dataset.trInp; const food = FOOD_DB.find(f => f.id === id); const entry = tray[id];
+          if (!food || !entry) return;
+          const raw = inp.value.trim();
+          if (raw === '' || raw === '.' || raw === '0.') return;
+          const val = Number(raw);
+          if (Number.isNaN(val) || val < 0) return;
+          if (entry.mode === 'unit' && food.unitMeta) { entry.count = val; entry.grams = Number((val * food.unitMeta.weight).toFixed(1)); }
+          else { entry.grams = val; }
+          updateSingleTrayItemDOM(id, { input: false, slider: true });
+        }
+      });
+
+      trAddMealBtn.addEventListener('click', () => {
+        const ids = Object.keys(tray);
+        if (ids.length === 0) return;
+        const base = trMealLabelSelect.value;
+        const custom = trMealCustomName.value.trim();
+        const label = custom ? `${base} — ${custom}` : base;
+        const items = []; let tk = 0, tp = 0, tc = 0, tf = 0;
+        ids.forEach(id => {
+          const food = FOOD_DB.find(f => f.id === id); if (!food) return;
+          const entry = tray[id]; const grams = getTrayItemGrams(food, entry); const m = calcItemMacros(food, grams);
+          const displayQty = entry.mode === 'unit' && food.unitMeta ? `${entry.count} ${food.unitMeta.label} (${grams} ${food.unitLabel})` : `${grams} ${food.unitLabel}`;
+          items.push({ id: food.id, name: food.name, amount: grams, unitLabel: food.unitLabel, displayQty, macros: m });
+          tk += m.kcal; tp += m.p; tc += m.c; tf += m.f;
+        });
+        loggedMeals.push({
+          mealId: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          label,
+          time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+          items,
+          totals: { kcal: Math.round(tk), p: Number(tp.toFixed(1)), c: Number(tc.toFixed(1)), f: Number(tf.toFixed(1)) },
+        });
+        saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+        tray = {}; trMealCustomName.value = '';
+        renderFoodList(); renderTray(); renderDashboard(); renderLoggedMeals();
+        showToast(`وعده «${label}» اضافه شد.`);
+      });
+
+      trManualEntryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const kcal = Math.round(Number(trManualKcalInput.value));
+        if (!kcal || kcal <= 0) {
+          showToast('لطفاً مقدار معتبر کالری را وارد کنید.', true);
+          trManualKcalInput.focus();
+          return;
+        }
+        const name = trManualNameInput.value.trim() || 'غذای دستی';
+        const p = Number((Math.max(0, Number(trManualProteinInput.value) || 0)).toFixed(1));
+        const c = Number((Math.max(0, Number(trManualCarbsInput.value) || 0)).toFixed(1));
+        const f = Number((Math.max(0, Number(trManualFatInput.value) || 0)).toFixed(1));
+        loggedMeals.push({
+          mealId: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          label: name, isManual: true,
+          time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+          items: [{ id: 'manual', name, amount: 1, unitLabel: 'ثبت دستی', displayQty: 'ثبت دستی', macros: { kcal, p, c, f } }],
+          totals: { kcal, p, c, f },
+        });
+        saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+        trManualEntryForm.reset();
+        renderDashboard(); renderLoggedMeals();
+        showToast('ثبت شد');
+      });
+
+      function renderLoggedMeals() {
+        trLoggedMealsCountEl.textContent = `${loggedMeals.length} وعده ثبت شده`;
+        if (loggedMeals.length === 0) {
+          trLoggedMealsListEl.innerHTML = `<div class="bg-slate-950/60 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400 text-sm">هنوز وعده‌ای برای امروز ثبت نشده است. اولین وعده را از بخش بالا بسازید و اضافه کنید.</div>`;
+          return;
+        }
+        trLoggedMealsListEl.innerHTML = loggedMeals.map(meal => `
+          <article class="bg-slate-950/85 border border-slate-800 rounded-2xl p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs font-extrabold">${escapeHtml(meal.label)}</span>
+                ${meal.isManual ? '<span class="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[10px] font-bold">دستی</span>' : ''}
+                <span class="text-xs text-slate-500">${escapeHtml(meal.time || '')}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-xs font-extrabold text-slate-200" dir="ltr">${meal.totals.kcal} kcal • <span class="text-emerald-400">${meal.totals.p}P</span> • <span class="text-sky-300">${meal.totals.c}C</span> • <span class="text-amber-300">${meal.totals.f}F</span></div>
+                <button type="button" data-tr-del-meal="${meal.mealId}" class="tr-del-meal-btn px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-bold transition cursor-pointer">حذف وعده</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              ${meal.items.map((item, idx) => `
+                <div class="flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-[#0f172a] border border-slate-800/80 text-xs">
+                  <div class="min-w-0">
+                    <span class="font-bold text-slate-200">${escapeHtml(item.name)}</span>
+                    <span class="text-slate-400 mr-2">(${escapeHtml(item.displayQty || `${item.amount} ${item.unitLabel}`)})</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-slate-300 font-semibold hidden sm:inline" dir="ltr">${item.macros.kcal} kcal • ${item.macros.p}P</span>
+                    <button type="button" data-tr-dm="${meal.mealId}" data-tr-di="${idx}" class="tr-del-item-btn text-slate-500 hover:text-rose-400 p-1 rounded-lg transition cursor-pointer" aria-label="حذف آیتم">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </article>
+        `).join('');
+      }
+
+      trLoggedMealsListEl.addEventListener('click', (e) => {
+        const dm = e.target.closest('.tr-del-meal-btn');
+        if (dm) {
+          loggedMeals = loggedMeals.filter(m => m.mealId !== dm.dataset.trDelMeal);
+          saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+          renderDashboard(); renderLoggedMeals();
+          showToast('وعده حذف شد.'); return;
+        }
+        const di = e.target.closest('.tr-del-item-btn');
+        if (di) {
+          const meal = loggedMeals.find(m => m.mealId === di.dataset.trDm);
+          if (!meal) return;
+          meal.items.splice(Number(di.dataset.trDi), 1);
+          if (meal.items.length === 0) loggedMeals = loggedMeals.filter(m => m.mealId !== di.dataset.trDm);
+          else {
+            meal.totals = meal.items.reduce((acc, it) => ({
+              kcal: Math.round(acc.kcal + it.macros.kcal),
+              p: Number((acc.p + it.macros.p).toFixed(1)),
+              c: Number((acc.c + it.macros.c).toFixed(1)),
+              f: Number((acc.f + it.macros.f).toFixed(1)),
+            }), { kcal: 0, p: 0, c: 0, f: 0 });
+          }
+          saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+          renderDashboard(); renderLoggedMeals();
+          showToast('آیتم حذف شد.');
+        }
+      });
+
+      trNewDayBtn.addEventListener('click', () => trNewDayModal.classList.remove('hidden'));
+      trCancelNewDayBtn.addEventListener('click', () => trNewDayModal.classList.add('hidden'));
+      trNewDayModal.addEventListener('click', (e) => { if (e.target === trNewDayModal) trNewDayModal.classList.add('hidden'); });
+      trConfirmNewDayBtn.addEventListener('click', () => {
+        loggedMeals = []; tray = {};
+        saveJSON(STORAGE_KEY_MEALS, loggedMeals);
+        trNewDayModal.classList.add('hidden');
+        renderFoodList(); renderTray(); renderDashboard(); renderLoggedMeals();
+        showToast('روز جدید شروع شد؛ هدف روزانه شما حفظ گردید.');
+      });
+
+      trCopySummaryBtn.addEventListener('click', () => {
+        const c = getConsumedTotals();
+        const lines = [
+          '📊 خلاصه تغذیه امروز',
+          '━━━━━━━━━━━━━━',
+          `🎯 هدف روزانه: ${goals.kcal} kcal | پروتئین ${goals.p}g | کرب ${goals.c}g | چربی ${goals.f}g`,
+          `✅ مصرف‌شده: ${Math.round(c.kcal)} kcal | پروتئین ${Number(c.p.toFixed(1))}g | کرب ${Number(c.c.toFixed(1))}g | چربی ${Number(c.f.toFixed(1))}g`,
+          `⏳ باقیمانده: ${Math.round(goals.kcal - c.kcal)} kcal | پروتئین ${Number((goals.p - c.p).toFixed(1))}g | کرب ${Number((goals.c - c.c).toFixed(1))}g | چربی ${Number((goals.f - c.f).toFixed(1))}g`,
+          '',
+          '🍽 وعده‌های ثبت‌شده:',
+        ];
+        if (loggedMeals.length === 0) lines.push('• هنوز وعده‌ای ثبت نشده است.');
+        else {
+          loggedMeals.forEach(m => {
+            lines.push(`\n• ${m.label} (${m.totals.kcal} kcal | ${m.totals.p}P | ${m.totals.c}C | ${m.totals.f}F)`);
+            m.items.forEach(it => lines.push(`   - ${it.name}: ${it.displayQty || `${it.amount} ${it.unitLabel}`}`));
+          });
+        }
+        copyTextSafe(lines.join('\n'), 'خلاصه امروز با موفقیت کپی شد.');
+      });
+
+      // =========================================================================
+      // ۴. منطق فرم گزارش هفتگی (#tab-checkin)
+      // =========================================================================
+      const ciReportDateInput = document.getElementById('ciReportDate');
+      try { ciReportDateInput.value = new Intl.DateTimeFormat('fa-IR').format(new Date()); }
+      catch { ciReportDateInput.value = new Date().toLocaleDateString('fa-IR'); }
+
+      const ciStartWeightInput = document.getElementById('ciStartWeight');
+      const ciCurrentWeightInput = document.getElementById('ciCurrentWeight');
+      const ciWeightDiffValue = document.getElementById('ciWeightDiffValue');
+      function updateCiWeightDiff() {
+        const s = parseFloat(ciStartWeightInput.value);
+        const c = parseFloat(ciCurrentWeightInput.value);
+        if (isNaN(s) || isNaN(c)) {
+          ciWeightDiffValue.textContent = '—';
+          ciWeightDiffValue.className = 'text-sm font-bold text-slate-400';
+          return;
+        }
+        const d = (c - s).toFixed(1);
+        if (d > 0) { ciWeightDiffValue.textContent = `+${d} کیلوگرم`; ciWeightDiffValue.className = 'text-sm font-extrabold text-emerald-400'; }
+        else if (d < 0) { ciWeightDiffValue.textContent = `${d} کیلوگرم`; ciWeightDiffValue.className = 'text-sm font-extrabold text-amber-400'; }
+        else { ciWeightDiffValue.textContent = '۰.۰ کیلوگرم (بدون تغییر)'; ciWeightDiffValue.className = 'text-sm font-extrabold text-slate-200'; }
+      }
+      ciStartWeightInput.addEventListener('input', updateCiWeightDiff);
+      ciCurrentWeightInput.addEventListener('input', updateCiWeightDiff);
+
+      const ciNutritionSlider = document.getElementById('ciNutritionSlider');
+      const ciNutritionBadge = document.getElementById('ciNutritionBadge');
+      ciNutritionSlider.addEventListener('input', () => { ciNutritionBadge.textContent = `${ciNutritionSlider.value}%`; });
+
+      const ciSleepSlider = document.getElementById('ciSleepSlider');
+      const ciSleepBadge = document.getElementById('ciSleepBadge');
+      ciSleepSlider.addEventListener('input', () => { ciSleepBadge.textContent = `${toPersianDigits(ciSleepSlider.value)} ساعت`; });
+
+      const ciPainWrapper = document.getElementById('ciPainLocationWrapper');
+      const ciPainInput = document.getElementById('ciPainLocation');
+      document.querySelectorAll('input[name="ciSoreness"]').forEach(r => {
+        r.addEventListener('change', () => {
+          if (r.value === 'درد مفصل یا فشار غیرعادی' && r.checked) {
+            ciPainWrapper.classList.remove('hidden'); ciPainInput.focus();
+          } else {
+            ciPainWrapper.classList.add('hidden'); ciPainInput.value = '';
+          }
+        });
+      });
+
+      const ciForm = document.getElementById('ciForm');
+      const ciPreviewModal = document.getElementById('ciPreviewModal');
+      const ciReportOutput = document.getElementById('ciReportOutput');
+      const ciWhatsappLink = document.getElementById('ciWhatsappLink');
+      const ciTelegramLink = document.getElementById('ciTelegramLink');
+      const ciCopyBtn = document.getElementById('ciCopyBtn');
+      const ciCopyBtnText = document.getElementById('ciCopyBtnText');
+      const ciCloseModalBtn = document.getElementById('ciCloseModalBtn');
+      const ciResetBtn = document.getElementById('ciResetBtn');
+
+      ciForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById('ciClientName');
+        if (!nameEl.value.trim()) {
+          showToast('لطفاً نام و نام خانوادگی خود را وارد کنید.', true);
+          nameEl.focus(); return;
+        }
+        const startW = ciStartWeightInput.value.trim();
+        const currentW = ciCurrentWeightInput.value.trim();
+        let diffTxt = 'ثبت نشده';
+        if (startW && currentW) {
+          const d = (parseFloat(currentW) - parseFloat(startW)).toFixed(1);
+          diffTxt = d > 0 ? `+${d} کیلوگرم` : `${d} کیلوگرم`;
+        }
+        const soreness = getRadioValue('ciSoreness');
+        const painLoc = ciPainInput.value.trim();
+        const sorenessFull = (soreness === 'درد مفصل یا فشار غیرعادی' && painLoc) ? `${soreness} (محل: ${painLoc})` : soreness;
+
+        const reportText = [
+          `📋 *گزارش هفتگی (Check-in)*`,
+          `━━━━━━━━━━━━━━`,
+          `👤 *نام و نام خانوادگی:* ${nameEl.value.trim()}`,
+          `📅 *تاریخ:* ${ciReportDateInput.value.trim() || 'ثبت نشده'}`,
+          `🗓 *هفته برنامه:* هفته ${document.getElementById('ciWeekNumber').value || '۱'}`,
+          `🎯 *هدف فعلی:* ${getRadioValue('ciGoal')}`,
+          ``,
+          `⚖️ *وزن و تغییرات ظاهری*`,
+          `• وزن ابتدای هفته: ${startW ? startW + ' کیلوگرم' : 'ثبت نشده'}`,
+          `• وزن فعلی: ${currentW ? currentW + ' کیلوگرم' : 'ثبت نشده'}`,
+          `• تغییر وزن: ${diffTxt}`,
+          `• عکس‌های چک‌آپ: ${getRadioValue('ciPhotos')}`,
+          ``,
+          `🍽 *پایبندی به تغذیه*`,
+          `• درصد پایبندی به کالری/ماکرو: ${ciNutritionSlider.value}%`,
+          `• وضعیت اشتها: ${getRadioValue('ciAppetite')}`,
+          `• چالش تغذیه: ${document.getElementById('ciNutritionChallenge').value.trim() || 'موردی ثبت نشد'}`,
+          ``,
+          `🏋️ *تمرین و کیفیت جلسات*`,
+          `• جلسات انجام‌شده: ${document.getElementById('ciSessionsCompleted').value} جلسه`,
+          `• کیفیت و پیشرفت وزنه‌ها: ${getRadioValue('ciWorkoutQuality')}`,
+          `• چالش تمرینی/دستگاه: ${document.getElementById('ciWorkoutChallenge').value.trim() || 'موردی ثبت نشد'}`,
+          ``,
+          `😴 *ریکاوری، خواب و وضعیت بدن*`,
+          `• میانگین خواب شبانه: ${ciSleepSlider.value} ساعت`,
+          `• کیفیت خواب و سرحالی: ${getRadioValue('ciSleepQuality')}`,
+          `• وضعیت کوفتگی/مفاصل: ${sorenessFull}`,
+          ``,
+          `💬 *پیام برای مربی:*`,
+          `${document.getElementById('ciClientMessage').value.trim() || 'ندارد'}`
+        ].join('\n');
+
+        ciReportOutput.textContent = reportText;
+        const encoded = encodeURIComponent(reportText);
+        ciWhatsappLink.href = `https://wa.me/${COACH_WHATSAPP}?text=${encoded}`;
+        ciTelegramLink.href = `https://t.me/${COACH_TELEGRAM}?text=${encoded}`;
+        ciPreviewModal.classList.remove('hidden');
+      });
+
+      ciCloseModalBtn.addEventListener('click', () => ciPreviewModal.classList.add('hidden'));
+      ciPreviewModal.addEventListener('click', (e) => { if (e.target === ciPreviewModal) ciPreviewModal.classList.add('hidden'); });
+      ciCopyBtn.addEventListener('click', () => {
+        copyTextSafe(ciReportOutput.textContent, '', () => {
+          ciCopyBtnText.textContent = 'کپی شد! ✅';
+          setTimeout(() => { ciCopyBtnText.textContent = 'کپی متن گزارش'; }, 2000);
+        });
+      });
+      ciResetBtn.addEventListener('click', () => {
+        ciForm.reset();
+        try { ciReportDateInput.value = new Intl.DateTimeFormat('fa-IR').format(new Date()); }
+        catch { ciReportDateInput.value = new Date().toLocaleDateString('fa-IR'); }
+        ciNutritionBadge.textContent = '80%';
+        ciSleepBadge.textContent = '۷.۵ ساعت';
+        ciPainWrapper.classList.add('hidden');
+        updateCiWeightDiff();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // اجرای اولیه
+      renderGoalsUI();
+      renderDashboard();
+      renderCategoryPills();
+      renderFoodList();
+      renderTray();
+      renderLoggedMeals();
+      applyAppRouting();
+      verifySavedAccess();
+    });
+  </script>
+</body>
+</html>
